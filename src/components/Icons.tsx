@@ -8,13 +8,21 @@ const base = (props: IconProps) => ({
   viewBox: '0 0 24 24',
   fill: 'none',
   stroke: 'currentColor',
-  strokeWidth: 1.8,
+  strokeWidth: 1.7,
   strokeLinecap: 'round' as const,
   strokeLinejoin: 'round' as const,
   'aria-hidden': true,
   focusable: false,
   ...props,
 });
+
+export const HomeIcon = (props: IconProps) => (
+  <svg {...base(props)}>
+    <path d="M2.75 11.4 12 3.25l9.25 8.15" />
+    <path d="M5.5 10.3V20.75h13V10.3" />
+    <path d="M9.75 20.75v-6.5h4.5v6.5" />
+  </svg>
+);
 
 export const PhoneIcon = (props: IconProps) => (
   <svg {...base(props)}>
@@ -29,24 +37,10 @@ export const MailIcon = (props: IconProps) => (
   </svg>
 );
 
-export const MapPinIcon = (props: IconProps) => (
-  <svg {...base(props)}>
-    <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
-    <circle cx="12" cy="10" r="3" />
-  </svg>
-);
-
 export const ClockIcon = (props: IconProps) => (
   <svg {...base(props)}>
     <circle cx="12" cy="12" r="10" />
     <path d="M12 6v6l4 2" />
-  </svg>
-);
-
-export const ArrowRightIcon = (props: IconProps) => (
-  <svg {...base(props)}>
-    <path d="M5 12h14" />
-    <path d="m12 5 7 7-7 7" />
   </svg>
 );
 
@@ -68,9 +62,10 @@ export const CloseIcon = (props: IconProps) => (
   </svg>
 );
 
-export const CheckIcon = (props: IconProps) => (
+export const SearchIcon = (props: IconProps) => (
   <svg {...base(props)}>
-    <path d="m5 12 4.5 4.5L19 7" />
+    <circle cx="11" cy="11" r="7" />
+    <path d="m20 20-3.5-3.5" />
   </svg>
 );
 
@@ -88,43 +83,16 @@ export const CalculatorIcon = (props: IconProps) => (
   </svg>
 );
 
-export const ShieldCheckIcon = (props: IconProps) => (
+export const CheckIcon = (props: IconProps) => (
   <svg {...base(props)}>
-    <path d="M12 22s8-3.5 8-10V5l-8-3-8 3v7c0 6.5 8 10 8 10Z" />
-    <path d="m9 12 2 2 4-4" />
+    <path d="m5 12 4.5 4.5L19 7" />
   </svg>
 );
 
-export const BriefcaseIcon = (props: IconProps) => (
+export const PrinterIcon = (props: IconProps) => (
   <svg {...base(props)}>
-    <rect x="2" y="7" width="20" height="14" rx="2" />
-    <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2M2 13h20" />
-  </svg>
-);
-
-export const UsersIcon = (props: IconProps) => (
-  <svg {...base(props)}>
-    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-    <circle cx="9" cy="7" r="4" />
-    <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
-  </svg>
-);
-
-export const LandmarkIcon = (props: IconProps) => (
-  <svg {...base(props)}>
-    <path d="M3 22h18M6 18V11M10 18V11M14 18V11M18 18V11M12 2 3 7v2h18V7Z" />
-  </svg>
-);
-
-export const ScaleIcon = (props: IconProps) => (
-  <svg {...base(props)}>
-    <path d="M12 3v18M7 21h10M5 7h14M5 7l-3 7a3 3 0 0 0 6 0ZM19 7l-3 7a3 3 0 0 0 6 0ZM12 3a2 2 0 0 1 2 2M12 3a2 2 0 0 0-2 2" />
-  </svg>
-);
-
-export const SparklesIcon = (props: IconProps) => (
-  <svg {...base(props)}>
-    <path d="m12 3 1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9ZM19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9ZM5 15l.7 1.6L7.3 17l-1.6.7L5 19.3l-.7-1.6L2.7 17l1.6-.7Z" />
+    <path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+    <rect x="6" y="14" width="12" height="8" rx="1" />
   </svg>
 );
 

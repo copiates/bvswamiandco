@@ -2,10 +2,8 @@ import { Link, useParams } from 'react-router-dom';
 import { documents, getDocument, type DocBlock } from '../content/documents';
 import { site, whatsappUrl } from '../content/site';
 import {
-  ArrowRightIcon,
   FileTextIcon,
-  MailIcon,
-  PhoneIcon,
+  PrinterIcon,
   WhatsAppIcon,
 } from '../components/Icons';
 import { PageHero } from '../components/PageHero';
@@ -27,9 +25,9 @@ const renderBlock = (block: DocBlock, index: number) => {
       );
     case 'subheading':
       return (
-        <h3 key={index} className="doc-subheading">
+        <h2 key={index} className="doc-subheading">
           {block.text}
-        </h3>
+        </h2>
       );
     case 'list':
       return (
@@ -50,127 +48,110 @@ export function DocumentPage() {
 
   if (!doc) return <NotFoundPage />;
 
-  const sectionPath =
-    doc.category === 'Registration'
-      ? '/services/registration'
-      : '/services/filing';
-  const sectionLabel =
-    doc.category === 'Registration' ? 'Registration Services' : 'Filing Services';
+  const isRegistration = doc.category === 'Registration';
+  const categoryPath = isRegistration
+    ? '/services/registration'
+    : '/services/filing';
+  const categoryLabel = isRegistration
+    ? 'Registration Services'
+    : 'Filing Services';
+
   const currentIndex = documents.findIndex((item) => item.slug === doc.slug);
-  const previous = documents[currentIndex - 1];
-  const next = documents[currentIndex + 1];
+  const total = documents.length;
+  const previous = documents[(currentIndex - 1 + total) % total];
+  const next = documents[(currentIndex + 1) % total];
+
+  const docUrl = `${site.url}/documents/${doc.slug}`;
+  const shareMessage = `${doc.title}\n${docUrl}`;
 
   return (
     <>
       <PageHero
-        eyebrow={`${doc.category} checklist`}
         title={doc.title}
-        description="Review the list below and keep these documents ready. Send us a message on WhatsApp if you would like us to verify them before you apply."
         crumbs={[
           { label: 'Home', to: '/' },
-          { label: 'Services' },
-          { label: sectionLabel, to: sectionPath },
+          { label: 'Services', to: '/services' },
+          { label: categoryLabel, to: categoryPath },
           { label: doc.shortTitle },
         ]}
-      >
-        <div className="page-hero__facts">
-          <span>
-            <FileTextIcon width={16} height={16} />
-            {doc.blocks.filter((block) => block.type === 'list').reduce(
-              (total, block) => total + (block.type === 'list' ? block.items.length : 0),
-              0,
-            )}{' '}
-            checklist items
-          </span>
-          <span>
-            <WhatsAppIcon width={16} height={16} />
-            Free document verification on WhatsApp
-          </span>
-        </div>
-      </PageHero>
+      />
 
       <section className="section">
         <div className="container doc-layout">
           <article className="doc-article">
             <div className="doc-article__toolbar">
-              <Link to={sectionPath} className="back-link">
-                ← Back to {sectionLabel}
+              <Link to={categoryPath} className="back-link">
+                ← Back to {categoryLabel}
               </Link>
-              <button
-                type="button"
-                className="btn btn--outline btn--sm no-print"
-                onClick={() => window.print()}
-              >
-                Print checklist
-              </button>
+              <div className="doc-article__actions no-print">
+                <a
+                  href={whatsappUrl(shareMessage)}
+                  className="btn btn--whatsapp btn--sm"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`Share this list on WhatsApp (opens WhatsApp): ${doc.title}`}
+                >
+                  <WhatsAppIcon width={16} height={16} />
+                  Share this list on WhatsApp
+                </a>
+                <button
+                  type="button"
+                  className="btn btn--outline btn--sm"
+                  onClick={() => window.print()}
+                >
+                  <PrinterIcon width={16} height={16} />
+                  Print
+                </button>
+              </div>
             </div>
 
             <div className="doc-article__body">
               {doc.blocks.map(renderBlock)}
             </div>
 
-            {(previous || next) && (
-              <nav className="doc-pager no-print" aria-label="Document checklists">
-                {previous ? (
-                  <Link to={`/documents/${previous.slug}`} className="doc-pager__link">
-                    <span className="doc-pager__label">← Previous</span>
-                    <span className="doc-pager__title">{previous.shortTitle}</span>
-                  </Link>
-                ) : (
-                  <span />
-                )}
-                {next ? (
-                  <Link
-                    to={`/documents/${next.slug}`}
-                    className="doc-pager__link doc-pager__link--next"
-                  >
-                    <span className="doc-pager__label">Next →</span>
-                    <span className="doc-pager__title">{next.shortTitle}</span>
-                  </Link>
-                ) : (
-                  <span />
-                )}
-              </nav>
-            )}
+            <nav className="doc-pager no-print" aria-label="Previous and next service">
+              <Link
+                to={`/documents/${previous.slug}`}
+                className="doc-pager__link"
+                aria-label={`Previous service: ${previous.shortTitle}`}
+              >
+                <span className="doc-pager__label">Previous service</span>
+                <span className="doc-pager__title">{previous.shortTitle}</span>
+              </Link>
+              <Link
+                to={`/documents/${next.slug}`}
+                className="doc-pager__link doc-pager__link--next"
+                aria-label={`Next service: ${next.shortTitle}`}
+              >
+                <span className="doc-pager__label">Next service</span>
+                <span className="doc-pager__title">{next.shortTitle}</span>
+              </Link>
+            </nav>
           </article>
 
           <aside className="doc-sidebar no-print">
             <div className="side-card">
               <h2>Need help?</h2>
-              <p>
-                Send us your documents on WhatsApp or email and our team will
-                review them and guide you through the{' '}
-                {doc.shortTitle.replace(/ Registration$| Filing$/, '').toLowerCase()}{' '}
-                process.
-              </p>
+              <p>Ask about this checklist on WhatsApp.</p>
               <a
                 href={whatsappUrl(
-                  `Hello B.V. Swami & Co., I need help with ${doc.shortTitle}.`,
+                  `Hello B.V. Swami & Co., I need help with ${doc.title}.`,
                 )}
                 className="btn btn--whatsapp btn--block"
                 target="_blank"
                 rel="noopener noreferrer"
+                aria-label={`Ask about ${doc.title} on WhatsApp (opens WhatsApp)`}
               >
                 <WhatsAppIcon width={17} height={17} />
-                Chat on WhatsApp
-              </a>
-              <a href={site.phoneHref} className="btn btn--outline btn--block">
-                <PhoneIcon width={16} height={16} />
-                {site.phoneDisplay}
-              </a>
-              <a
-                href={`mailto:${site.email}?subject=${encodeURIComponent(
-                  `${doc.shortTitle} – enquiry`,
-                )}`}
-                className="btn btn--outline btn--block"
-              >
-                <MailIcon width={16} height={16} />
-                Email us
+                Ask on WhatsApp
               </a>
             </div>
 
             <div className="side-card side-card--links">
-              <h2>All document checklists</h2>
+              <h2>
+                <FileTextIcon width={17} height={17} />
+                All document checklists
+              </h2>
               {(['Registration', 'Filing'] as const).map((category) => (
                 <div key={category} className="side-card__group">
                   <p className="side-card__label">{category}</p>
@@ -193,13 +174,6 @@ export function DocumentPage() {
                   </ul>
                 </div>
               ))}
-              <Link to="/tax" className="side-card__promo">
-                <span>
-                  <strong>Income Tax Calculator</strong>
-                  <small>Compare old vs new regime for FY 2026-27</small>
-                </span>
-                <ArrowRightIcon width={16} height={16} />
-              </Link>
             </div>
           </aside>
         </div>

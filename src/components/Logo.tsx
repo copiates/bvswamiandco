@@ -1,54 +1,27 @@
 import { Link } from 'react-router-dom';
-import { site } from '../content/site';
+import { HomeIcon } from './Icons';
 
 interface LogoProps {
-  variant?: 'light' | 'dark';
+  /** `ink` on light surfaces, `paper` on dark surfaces. */
+  tone?: 'ink' | 'paper';
   className?: string;
+  onClick?: () => void;
 }
 
 /**
- * Brand mark + wordmark. Pure SVG/CSS so it can never 404 like the original
- * image asset did.
+ * Simple home icon beside the firm name — the single link back to `/`.
+ * Deliberately no monogram or external image so it cannot be mistaken for a
+ * firm logo or fail to load.
  */
-export function Logo({ variant = 'light', className = '' }: LogoProps) {
+export function Logo({ tone = 'ink', className = '', onClick }: LogoProps) {
   return (
     <Link
       to="/"
-      className={`brand-logo brand-logo--${variant} ${className}`.trim()}
-      aria-label={`${site.legalName} — home`}
+      className={`brand-logo brand-logo--${tone} ${className}`.trim()}
+      aria-label="B.V. Swami & Co., Chartered Accountants — home"
+      onClick={onClick}
     >
-      <svg
-        className="brand-logo__mark"
-        viewBox="0 0 48 48"
-        role="img"
-        aria-hidden="true"
-        focusable="false"
-      >
-        <rect width="48" height="48" rx="12" fill="#ffffff" />
-        <rect
-          x="1"
-          y="1"
-          width="46"
-          height="46"
-          rx="11"
-          fill="none"
-          stroke="#bfdbfe"
-          strokeWidth="1.5"
-        />
-        <text
-          x="24"
-          y="29.5"
-          textAnchor="middle"
-          fontFamily="'DM Sans Variable', 'DM Sans', Arial, sans-serif"
-          fontSize="19"
-          fontWeight="800"
-          letterSpacing="-1.2"
-          fill="#1e3a8a"
-        >
-          BV
-        </text>
-        <rect x="13" y="35.5" width="22" height="3" rx="1.5" fill="#f43f5e" />
-      </svg>
+      <HomeIcon className="brand-logo__icon" width={28} height={28} />
       <span className="brand-logo__text">
         <span className="brand-logo__name">B.V. Swami &amp; Co.</span>
         <span className="brand-logo__tagline">Chartered Accountants</span>

@@ -1,25 +1,38 @@
-export type AgeGroup = 'below60' | '60to80' | 'above80';
-export type Regime = 'old' | 'new';
+import {
+  hraRateForCity,
+  section126Limit,
+  section153Limit,
+  taxRules,
+  type AgeGroup,
+  type HraCityId,
+  type RebateRule,
+  type Regime,
+  type Slab,
+  type SurchargeBand,
+} from '../content/taxRules';
 
 export interface TaxInputs {
   ageGroup: AgeGroup;
-  metro: boolean;
+  hraCity: HraCityId;
   /** Monthly */
   basicSalaryMonthly: number;
   /** Monthly */
   hraMonthly: number;
   /** Monthly */
   specialAllowanceMonthly: number;
-  /** Annual (taxable) */
+  /** Annual */
   ltaAnnual: number;
   /** Monthly rent paid */
   rentMonthly: number;
   /** Annual */
   otherIncomeAnnual: number;
-  /** Old-regime deductions (annual) */
-  deduction80C: number;
-  deduction80D: number;
-  deduction80TTA: number;
+  /** Section 123 (old 80C), annual. Old regime only. */
+  section123: number;
+  /** Section 126 (old 80D), annual. Old regime only. */
+  section126: number;
+  /** Section 153 (old 80TTA/80TTB), annual. Old regime only. */
+  section153: number;
+  /** Other Chapter VI-A deductions, annual. Old regime only. */
   otherDeductions: number;
 }
 
@@ -44,34 +57,8 @@ export interface TaxResult {
   savings: number;
 }
 
-interface Slab {
-  upTo: number;
-  rate: number;
-}
-
-const NEW_REGIME_SLABS: Slab[] = [
-  { upTo: 400_000, rate: 0 },
-  { upTo: 800_000, rate: 0.05 },
-  { upTo: 1_200_000, rate: 0.1 },
-  { upTo: 1_600_000, rate: 0.15 },
-  { upTo: 2_000_000, rate: 0.2 },
-  { upTo: 2_400_000, rate: 0.25 },
-  { upTo: Number.POSITIVE_INFINITY, rate: 0.3 },
-];
-
-const oldRegimeSlabs = (ageGroup: AgeGroup): Slab[] => {
-  const exemption =
-    ageGroup === 'above80' ? 500_000 : ageGroup === '60to80' ? 300_000 : 250_000;
-  return [
-    { upTo: exemption, rate: 0 },
-    { upTo: 500_000, rate: 0.05 },
-    { upTo: 1_000_000, rate: 0.2 },
-    { upTo: Number.POSITIVE_INFINITY, rate: 0.3 },
-  ];
-};
-
 /** Progressive slab tax on taxable income. */
-export const slabTax = (taxableIncome: number, slabs: Slab[]): number => {
+export const slabTax = (taxableIncome: number, slabs: readonly Slab[]): number => {
   let tax = 0;
   let lower = 0;
   for (const slab of slabs) {
@@ -83,15 +70,19 @@ export const slabTax = (taxableIncome: number, slabs: Slab[]): number => {
   return tax;
 };
 
-const SURCHARGE_THRESHOLDS = [5_000_000, 10_000_000, 20_000_000, 50_000_000];
-
-const surchargeRate = (taxableIncome: number, regime: Regime): number => {
-  if (taxableIncome > 50_000_000) return regime === 'old' ? 0.37 : 0.25;
-  if (taxableIncome > 20_000_000) return 0.25;
-  if (taxableIncome > 10_000_000) return 0.15;
-  if (taxableIncome > 5_000_000) return 0.1;
-  return 0;
+const oldRegimeSlabs = (ageGroup: AgeGroup): Slab[] => {
+  const exemption = taxRules.oldRegime.ageExemptions[ageGroup];
+  return [
+    { upTo: exemption, rate: 0 },
+    ...taxRules.oldRegime.slabs.map((slab) => ({ ...slab })),
+  ];
 };
+
+const surchargeBandFor = (
+  taxableIncome: number,
+  bands: readonly SurchargeBand[],
+): SurchargeBand | undefined =>
+  bands.find((band) => taxableIncome > band.above);
 
 /**
  * Surcharge on tax after rebate, with marginal relief at each threshold so
@@ -100,40 +91,54 @@ const surchargeRate = (taxableIncome: number, regime: Regime): number => {
 const computeSurcharge = (
   taxableIncome: number,
   taxAfterRebate: number,
-  regime: Regime,
-  slabs: Slab[],
+  bands: readonly SurchargeBand[],
+  slabs: readonly Slab[],
 ): number => {
-  const rate = surchargeRate(taxableIncome, regime);
-  if (rate === 0) return 0;
-  const normal = taxAfterRebate * rate;
-  const threshold = SURCHARGE_THRESHOLDS.find((limit) => taxableIncome > limit);
-  if (!threshold) return normal;
+  const band = surchargeBandFor(taxableIncome, bands);
+  if (!band) return 0;
+
+  const normal = taxAfterRebate * band.rate;
+  const threshold = band.above;
   const baseTaxAtThreshold = slabTax(threshold, slabs);
-  const baseSurchargeRate = surchargeRate(threshold, regime);
+  // At exactly the threshold the lower (or nil) surcharge band applies.
+  const lowerBand = surchargeBandFor(threshold, bands);
+  const baseSurchargeAtThreshold = baseTaxAtThreshold * (lowerBand?.rate ?? 0);
   const ceiling =
-    baseTaxAtThreshold * (1 + baseSurchargeRate) + (taxableIncome - threshold);
+    baseTaxAtThreshold +
+    baseSurchargeAtThreshold +
+    (taxableIncome - threshold);
+
   return Math.min(normal, Math.max(0, ceiling - taxAfterRebate));
 };
 
-const computeNewRegime = (grossIncome: number, salaryIncome: number): RegimeBreakdown => {
-  const standardDeduction = salaryIncome > 0 ? Math.min(75_000, salaryIncome) : 0;
+const computeNewRegime = (
+  grossIncome: number,
+  salaryIncome: number,
+): RegimeBreakdown => {
+  const { standardDeduction: maxStandardDeduction, slabs, rebate: rebateRule, surcharge: bands } =
+    taxRules.newRegime;
+
+  const standardDeduction =
+    salaryIncome > 0 ? Math.min(maxStandardDeduction, salaryIncome) : 0;
   const taxableIncome = Math.max(0, grossIncome - standardDeduction);
+  const taxBeforeRebate = slabTax(taxableIncome, slabs);
 
-  const taxBeforeRebate = slabTax(taxableIncome, NEW_REGIME_SLABS);
-
-  // Section 87A rebate: up to ₹60,000 when taxable income ≤ ₹12,00,000.
-  // Just above the threshold, marginal relief caps tax payable at the income
-  // exceeding ₹12,00,000.
+  // Section 156 (old 87A) rebate: up to ₹60,000 when taxable income is up to
+  // ₹12,00,000. Just above ₹12,00,000, marginal relief caps tax payable at the
+  // amount by which income exceeds ₹12,00,000.
   let rebate = 0;
-  if (taxableIncome <= 1_200_000) {
-    rebate = Math.min(taxBeforeRebate, 60_000);
-  } else {
-    rebate = Math.max(0, taxBeforeRebate - (taxableIncome - 1_200_000));
+  if (taxableIncome <= rebateRule.threshold) {
+    rebate = Math.min(taxBeforeRebate, rebateRule.maxAmount);
+  } else if (rebateRule.marginalRelief) {
+    rebate = Math.max(
+      0,
+      taxBeforeRebate - (taxableIncome - rebateRule.threshold),
+    );
   }
 
   const taxAfterRebate = taxBeforeRebate - rebate;
-  const surcharge = computeSurcharge(taxableIncome, taxAfterRebate, 'new', NEW_REGIME_SLABS);
-  const cess = (taxAfterRebate + surcharge) * 0.04;
+  const surcharge = computeSurcharge(taxableIncome, taxAfterRebate, bands, slabs);
+  const cess = (taxAfterRebate + surcharge) * taxRules.cessRate;
   const totalTax = Math.round(taxAfterRebate + surcharge + cess);
 
   return {
@@ -141,7 +146,7 @@ const computeNewRegime = (grossIncome: number, salaryIncome: number): RegimeBrea
     standardDeduction,
     hraExemption: 0,
     otherDeductions: 0,
-    taxableIncome,
+    taxableIncome: Math.round(taxableIncome),
     taxBeforeRebate: Math.round(taxBeforeRebate),
     rebate: Math.round(rebate),
     surcharge: Math.round(surcharge),
@@ -151,29 +156,50 @@ const computeNewRegime = (grossIncome: number, salaryIncome: number): RegimeBrea
   };
 };
 
-const computeOldRegime = (inputs: TaxInputs, grossIncome: number, salaryIncome: number): RegimeBreakdown => {
+const applyOldRegimeRebate = (
+  taxableIncome: number,
+  taxBeforeRebate: number,
+  rule: RebateRule,
+): number => {
+  if (taxableIncome > rule.threshold) return 0;
+  return Math.min(taxBeforeRebate, rule.maxAmount);
+};
+
+const computeOldRegime = (
+  inputs: TaxInputs,
+  grossIncome: number,
+  salaryIncome: number,
+): RegimeBreakdown => {
+  const {
+    standardDeduction: maxStandardDeduction,
+    rebate: rebateRule,
+    surcharge: bands,
+  } = taxRules.oldRegime;
+
   const basicAnnual = inputs.basicSalaryMonthly * 12;
   const hraAnnual = inputs.hraMonthly * 12;
   const rentAnnual = inputs.rentMonthly * 12;
 
-  const standardDeduction = salaryIncome > 0 ? Math.min(50_000, salaryIncome) : 0;
+  const standardDeduction =
+    salaryIncome > 0 ? Math.min(maxStandardDeduction, salaryIncome) : 0;
 
+  const hraRate = hraRateForCity(inputs.hraCity);
   const hraExemption =
     basicAnnual > 0 && hraAnnual > 0 && rentAnnual > 0
       ? Math.max(
           0,
           Math.min(
             hraAnnual,
-            rentAnnual - 0.1 * basicAnnual,
-            (inputs.metro ? 0.5 : 0.4) * basicAnnual,
+            rentAnnual - taxRules.hra.basicDeductionRate * basicAnnual,
+            hraRate * basicAnnual,
           ),
         )
       : 0;
 
   const chapterVIA =
-    Math.min(150_000, Math.max(0, inputs.deduction80C)) +
-    Math.min(25_000, Math.max(0, inputs.deduction80D)) +
-    Math.min(10_000, Math.max(0, inputs.deduction80TTA)) +
+    Math.min(taxRules.oldRegime.section123Limit, Math.max(0, inputs.section123)) +
+    Math.min(section126Limit(inputs.ageGroup), Math.max(0, inputs.section126)) +
+    Math.min(section153Limit(inputs.ageGroup), Math.max(0, inputs.section153)) +
     Math.max(0, inputs.otherDeductions);
 
   const taxableIncome = Math.max(
@@ -183,14 +209,10 @@ const computeOldRegime = (inputs: TaxInputs, grossIncome: number, salaryIncome: 
 
   const slabs = oldRegimeSlabs(inputs.ageGroup);
   const taxBeforeRebate = slabTax(taxableIncome, slabs);
-
-  // Section 87A rebate (old regime): up to ₹12,500 when taxable income ≤ ₹5,00,000.
-  const rebate =
-    taxableIncome <= 500_000 ? Math.min(taxBeforeRebate, 12_500) : 0;
-
+  const rebate = applyOldRegimeRebate(taxableIncome, taxBeforeRebate, rebateRule);
   const taxAfterRebate = taxBeforeRebate - rebate;
-  const surcharge = computeSurcharge(taxableIncome, taxAfterRebate, 'old', slabs);
-  const cess = (taxAfterRebate + surcharge) * 0.04;
+  const surcharge = computeSurcharge(taxableIncome, taxAfterRebate, bands, slabs);
+  const cess = (taxAfterRebate + surcharge) * taxRules.cessRate;
   const totalTax = Math.round(taxAfterRebate + surcharge + cess);
 
   return {
@@ -209,9 +231,9 @@ const computeOldRegime = (inputs: TaxInputs, grossIncome: number, salaryIncome: 
 };
 
 /**
- * Estimates income tax for resident individuals for FY 2026-27 (AY 2027-28)
- * under both regimes. The calculation is indicative and excludes special-rate
- * income (e.g. capital gains) and employer NPS contributions.
+ * Estimates income tax for resident individuals for Tax Year 2026-27 under
+ * both regimes. Indicative only: excludes special-rate income such as capital
+ * gains, employer NPS contributions and professional tax.
  */
 export const calculateTax = (inputs: TaxInputs): TaxResult => {
   const salaryIncome =
@@ -220,7 +242,8 @@ export const calculateTax = (inputs: TaxInputs): TaxResult => {
       inputs.specialAllowanceMonthly) *
       12 +
     inputs.ltaAnnual;
-  const grossIncome = Math.max(0, salaryIncome) + Math.max(0, inputs.otherIncomeAnnual);
+  const grossIncome =
+    Math.max(0, salaryIncome) + Math.max(0, inputs.otherIncomeAnnual);
 
   const oldRegime = computeOldRegime(inputs, grossIncome, salaryIncome);
   const newRegime = computeNewRegime(grossIncome, salaryIncome);
@@ -237,16 +260,16 @@ export const calculateTax = (inputs: TaxInputs): TaxResult => {
 
 export const emptyInputs: TaxInputs = {
   ageGroup: 'below60',
-  metro: true,
+  hraCity: 'bengaluru',
   basicSalaryMonthly: 0,
   hraMonthly: 0,
   specialAllowanceMonthly: 0,
   ltaAnnual: 0,
   rentMonthly: 0,
   otherIncomeAnnual: 0,
-  deduction80C: 0,
-  deduction80D: 0,
-  deduction80TTA: 0,
+  section123: 0,
+  section126: 0,
+  section153: 0,
   otherDeductions: 0,
 };
 

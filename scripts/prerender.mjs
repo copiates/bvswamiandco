@@ -19,25 +19,20 @@ const escapeHtml = (value) =>
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
 
+// Only facts present on the original website plus the current contact details.
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'AccountingService',
-  name: 'B.V. Swami & Co., Chartered Accountants',
-  alternateName: 'B.V. Swami & Co.',
+  name: 'B.V. Swami & Co, Chartered Accountants',
   url: SITE_URL,
-  logo: `${SITE_URL}/icon-512.png`,
-  image: `${SITE_URL}/og-image.png`,
-  description:
-    'Leading chartered accountancy firm in Bengaluru established in 2000, offering audit, taxation, registration, filing and project finance services.',
-  foundingDate: '2000',
   telephone: '+91-98456-43599',
   email: 'bvswamicompany@gmail.com',
+  foundingDate: '2000',
   address: {
     '@type': 'PostalAddress',
     streetAddress:
       'No 3440, G-1, SR Harmony, 4th Cross, 10th Main Rd, Indiranagar',
     addressLocality: 'Bengaluru',
-    addressRegion: 'Karnataka',
     postalCode: '560038',
     addressCountry: 'IN',
   },
@@ -56,7 +51,6 @@ const jsonLd = {
       closes: '18:00',
     },
   ],
-  areaServed: 'IN',
 };
 
 const buildHead = ({ title, description, url, noindex = false, includeJsonLd = false }) => `
@@ -65,7 +59,7 @@ const buildHead = ({ title, description, url, noindex = false, includeJsonLd = f
     <link rel="canonical" href="${escapeHtml(url)}" />
     ${noindex ? '<meta name="robots" content="noindex" />' : '<meta name="robots" content="index, follow" />'}
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="B.V. Swami &amp; Co." />
+    <meta property="og:site_name" content="B.V. Swami &amp; Co" />
     <meta property="og:locale" content="en_IN" />
     <meta property="og:title" content="${escapeHtml(title)}" />
     <meta property="og:description" content="${escapeHtml(description)}" />
@@ -73,7 +67,6 @@ const buildHead = ({ title, description, url, noindex = false, includeJsonLd = f
     <meta property="og:image" content="${SITE_URL}/og-image.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="B.V. Swami &amp; Co., Chartered Accountants, Bengaluru" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="${escapeHtml(title)}" />
     <meta name="twitter:description" content="${escapeHtml(description)}" />
@@ -122,7 +115,7 @@ for (const route of routes) {
 // Prerender the 404 page (served with a 404 status by Vercel for unknown paths).
 {
   const headHtml = buildHead({
-    title: 'Page Not Found | B.V. Swami & Co.',
+    title: '404 - Page Not Found | BV Swami & Co',
     description:
       'The page you are looking for does not exist or has been moved.',
     url: `${SITE_URL}/404`,

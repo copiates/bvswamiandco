@@ -1,44 +1,43 @@
 export interface TeamMember {
   name: string;
-  credentials: string;
   description: string;
 }
 
+/**
+ * Team text supplied by the firm. Years of experience are calculated from the
+ * year each partner qualified (2026 − qualification year):
+ * Venkataramana 2026−2003=23, Amaranath 2026−2003=23,
+ * Gireeswara Rao 2026−2005=21, Chandrasekhar 2026−2009=17, D Manoj 2026−2018=8.
+ */
 export const team: TeamMember[] = [
   {
-    name: 'CA. Venugopal Swami B.',
-    credentials: 'FCA',
+    name: 'CA. VENUGOPAL SWAMI. B FCA',
     description:
-      'A Commerce Graduate from Sri Venkateswara University, Tirupati, and a Fellow Member of the Institute of Chartered Accountants of India. Qualified in May 1999. During his articleship training he conducted various Statutory Audits, Internal Audits and Concurrent Audits of public sector, government companies and nationalized banks. He has pursued a post-qualification course on "Information Systems Audit" conducted by the ICAI. He specializes in Management Consultancy, Project Finance / Reporting, and audits of large corporate entities, banks and financial institutions.',
+      'A Commerce Graduate from Sri Venkateswara University Thirupati, and a Fellow Member of the Institute of Chartered Accountants of India. Qualified in the Month of May 1999, During his article ship training he has conducted various Statutory Audits, Internal Audits and Concurrent Audits of Public sector, Government Companies & Nationalized Banks. Currently, he is undergoing a post-qualification course on "Information Systems Audit" conducted by the ICAI. He specializes in Management Consultancy, Project Finance / Reporting, Audits of Large Corporate entities Banks and Financial Institutions.',
   },
   {
-    name: 'CA. Venkataramana S.',
-    credentials: 'FCA',
+    name: 'CA. VENKATARAMANA. S FCA',
     description:
-      'A Commerce Graduate from Sri Venkateswara University, Tirupati, and a Fellow Member of the Institute of Chartered Accountants of India. Qualified in January 2003, has professional experience of 22 years and has served reputed companies. During his articleship training he conducted various Statutory Audits, Internal Audits and Concurrent Audits of public sector, government companies and nationalized banks. He specializes in Management Consultancy, Project Finance, and audits of large corporate entities, banks and financial institutions.',
+      'A Commerce Graduate from Sri Venkateswara University Thirupati, and a Fellow Member of the Institute of Chartered Accountants of India. Qualified in the Month of January 2003, Has Professional Experience of 23 Years & has served reputed companies. During his article ship training he has conducted various Statutory Audits, Internal Audits and Concurrent Audits of Public sector, Government Companies & Nationalized Banks. He specializes in Management Consultancy, Project Finance, Audits of Large Corporate entities Banks and Financial Institutions.',
   },
   {
-    name: 'CA. Amaranath A.',
-    credentials: 'FCA, ISA, FAFD',
+    name: 'CA. AMARANATH. A FCA, ISA, FAFD',
     description:
-      'A Commerce Graduate from Sri Venkateswara University, Tirupati, and a Fellow Member of the Institute of Chartered Accountants of India. Qualified in May 2003, he underwent his articleship training under M/s. Murali Jawahar & Co. Chartered Accountants, Chennai. Has professional experience of 21 years and has served reputed companies like Standard Chartered Bank and American Express Bank. During his articleship training he conducted various Statutory Audits, Internal Audits and Concurrent Audits of public sector, government companies and nationalized banks. He holds qualifications in Information Systems Audit and Forensic Accounting & Fraud Detection, awarded by the ICAI. He specializes in Management Consultancy, Project Finance / Reporting (including facilitation of loans from financial institutions and major MNC banks), audits of State Bank of Travancore branches, and of large corporate entities, banks and financial institutions.',
+      'A Commerce Graduate from Sri Venkateswara University Thirupati, and a Fellow Member of the Institute of Chartered Accountants of India. Qualified in the Month of May 2003, he underwent his article ship training under M/s. Murali Jawahar & Co. Chartered Accountants, Chennai. Has Professional Experience of 23 Years & has served reputed companies like Standard Chartered Bank, American Express Bank. During his article ship training he has conducted various Statutory Audits, Internal Audits and Concurrent Audits of Public sector, Government Companies & Nationalized Banks. He holds qualifications in Information Systems Audit and Forensic Accounting & Fraud Detection, awarded by the ICAI.. He specializes in Management Consultancy, Project Finance / Reporting (including facilitation of loans from Financial Institutions and Major MNC Banks), Audits State Bank of Travancore branches and of Large Corporate entities Banks and Financial Institutions.',
   },
   {
-    name: 'CA. Gireeswara Rao P.',
-    credentials: 'FCA',
+    name: 'CA. GIREESWARA RAO. P FCA',
     description:
-      'A Commerce Graduate from Sri Venkateswara University, Tirupati, 8th rank holder and a Fellow Member of the Institute of Chartered Accountants of India, qualified in November 2005. Has professional experience of 19 years and has served reputed companies. During his articleship training and practice he has conducted various Statutory Audits, Internal Audits and Concurrent Audits of public sector, government companies and nationalized banks.',
+      'A Commerce Graduate from Sri Venkateswara University Thirupati, 8th rank holder and a Fellow Member of the Institute of Chartered Accountants of India, qualified in November, 2005. Has Professional Experience of 21 Years & has served reputed companies. During his article ship training and practice he has conducted various Statutory Audits, Internal Audits and Concurrent Audits of Public sector, Government Companies & Nationalized Banks.',
   },
   {
-    name: 'CA. Chandrasekhar V.',
-    credentials: 'FCA',
+    name: 'CA. CHANDRASEKHAR. V FCA',
     description:
-      'A Commerce Graduate from Osmania University, Hyderabad and an Associate Member of the Institute of Chartered Accountants of India, qualified CA in May 2009. He has articleship and professional experience of 15 years and has done various Statutory Audits, Internal Audits and Tax Audits of manufacturing companies, service-oriented organisations, and Revenue and Concurrent Audits of nationalized banks. He specializes in project report preparation, Internal Audit, Tax Audit, and Bank audits.',
+      'A Commerce Graduate from Osmania University, Hyderabad and an Associate Member of the Institute of Chartered Accountants of India, Qualified CA in May, 2009. He has article ship and Professional Experience of 17 Years & has done various Statutory Audits, Internal Audits and Tax Audit of Manufacturing Companies, Service oriented organisation, Revenue and Concurrent Audits of Nationalized Banks. He specializes in Project reports preparation, Internal Audit, Tax Audit, and Bank audits.',
   },
   {
-    name: 'CA. D. Manoj',
-    credentials: 'FCA',
+    name: 'CA. D MANOJ',
     description:
-      'A Commerce Graduate from IGNOU, qualified ICWAI in 2018 and a Fellow Member of the Institute of Chartered Accountants of India. Qualified in 2018, he underwent his articleship training under M/s. B V Swami & Co. Chartered Accountants, Bangalore. Has professional experience of 7 years and has served reputed audit firm N J Suresh & Associates. During his articleship training he conducted various Statutory Audits, Internal Audits and Concurrent Audits of public sector, government companies and nationalized banks. He has pursued a post-qualification course on "Information Systems Audit" conducted by the ICAI. He specializes in Management Consultancy, Project Finance / Reporting (including facilitation of loans from financial institutions and major MNC banks), and audits of large corporate entities.',
+      'A Commerce Graduate from IGNOU, Qualified ICWAI in 2018 and a Fellow Member of the Institute of Chartered Accountants of India. Qualified in 2018, he underwent his article ship training under M/s. B V Swami & Co. Chartered Accountants, Bangalore. Has Professional Experience of 8 Years & has served reputed Audit Firm N J Suresh & Associates. During his article ship training he has conducted various Statutory Audits, Internal Audits and Concurrent Audits of Public sector, Government Companies & Nationalized Banks. Currently, he is undergoing a post-qualification course on "Information Systems Audit" conducted by the ICAI. He specializes in Management Consultancy, Project Finance / Reporting (including facilitation of loans from Financial Institutions and Major MNC Banks), Audits of Large Corporate entities.',
   },
 ];

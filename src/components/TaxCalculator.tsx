@@ -3,12 +3,20 @@ import {
   calculateTax,
   emptyInputs,
   formatINR,
-  type AgeGroup,
-  type Regime,
   type RegimeBreakdown,
   type TaxInputs,
 } from '../lib/tax';
-import { CalculatorIcon, CheckIcon, SparklesIcon } from './Icons';
+import {
+  hraCities,
+  section126Limit,
+  section153Limit,
+  taxRules,
+  taxYearLabel,
+  type AgeGroup,
+  type HraCityId,
+  type Regime,
+} from '../content/taxRules';
+import { CalculatorIcon, CheckIcon } from './Icons';
 
 interface NumberFieldProps {
   id: string;
@@ -17,18 +25,9 @@ interface NumberFieldProps {
   value: number;
   onChange: (value: number) => void;
   suffix: string;
-  placeholder?: string;
 }
 
-function NumberField({
-  id,
-  label,
-  hint,
-  value,
-  onChange,
-  suffix,
-  placeholder = '0',
-}: NumberFieldProps) {
+function NumberField({ id, label, hint, value, onChange, suffix }: NumberFieldProps) {
   return (
     <div className="field">
       <label htmlFor={id} className="field__label">
@@ -46,7 +45,7 @@ function NumberField({
           step={1000}
           inputMode="numeric"
           value={value === 0 ? '' : value}
-          placeholder={placeholder}
+          placeholder="0"
           onChange={(event) => {
             const parsed = Number(event.target.value);
             onChange(Number.isFinite(parsed) && parsed > 0 ? parsed : 0);
@@ -58,11 +57,7 @@ function NumberField({
   );
 }
 
-const defaultInputs: TaxInputs = {
-  ...emptyInputs,
-  ageGroup: 'below60',
-  metro: true,
-};
+const rebateLabel = `Rebate under Section ${taxRules.newRegime.rebate.section} (${taxRules.newRegime.rebate.oldSection})`;
 
 const comparisonRows: Array<{
   label: string;
@@ -75,23 +70,23 @@ const comparisonRows: Array<{
   { label: 'Chapter VI-A deductions', getValue: (b) => b.otherDeductions, negative: true },
   { label: 'Taxable income', getValue: (b) => b.taxableIncome },
   { label: 'Tax before rebate', getValue: (b) => b.taxBeforeRebate },
-  { label: 'Rebate u/s 87A', getValue: (b) => b.rebate, negative: true },
+  { label: rebateLabel, getValue: (b) => b.rebate, negative: true },
   { label: 'Surcharge', getValue: (b) => b.surcharge },
   { label: 'Health & education cess (4%)', getValue: (b) => b.cess },
   { label: 'Total tax payable', getValue: (b) => b.totalTax },
 ];
 
 export function TaxCalculator() {
-  const [inputs, setInputs] = useState<TaxInputs>(defaultInputs);
+  const [inputs, setInputs] = useState<TaxInputs>(emptyInputs);
   const result = useMemo(() => calculateTax(inputs), [inputs]);
 
   const update = <K extends keyof TaxInputs>(key: K, value: TaxInputs[K]) =>
     setInputs((prev) => ({ ...prev, [key]: value }));
 
-  const hasIncome =
-    result.oldRegime.grossIncome > 0 || result.newRegime.grossIncome > 0;
+  const hasIncome = result.oldRegime.grossIncome > 0;
 
-  const setAge = (ageGroup: AgeGroup) => update('ageGroup', ageGroup);
+  const fiftyPercentCities = hraCities.filter((city) => city.rate === 0.5);
+  const otherCities = hraCities.filter((city) => city.rate !== 0.5);
 
   return (
     <div className="tax-calculator">
@@ -99,7 +94,7 @@ export function TaxCalculator() {
         <div className="card">
           <div className="card__head">
             <span className="card__icon">
-              <CalculatorIcon />
+              <CalculatorIcon width={20} height={20} />
             </span>
             <div>
               <h2>Your details</h2>
@@ -117,7 +112,7 @@ export function TaxCalculator() {
                 <select
                   id="age-group"
                   value={inputs.ageGroup}
-                  onChange={(event) => setAge(event.target.value as AgeGroup)}
+                  onChange={(event) => update('ageGroup', event.target.value as AgeGroup)}
                 >
                   <option value="below60">Below 60 years</option>
                   <option value="60to80">60 to 80 years (Senior citizen)</option>
@@ -125,27 +120,34 @@ export function TaxCalculator() {
                 </select>
               </div>
               <div className="field">
-                <span className="field__label">Rent location</span>
-                <div className="segmented" role="group" aria-label="Rent location">
-                  <button
-                    type="button"
-                    className={inputs.metro ? 'is-active' : ''}
-                    aria-pressed={inputs.metro}
-                    onClick={() => update('metro', true)}
-                  >
-                    Metro
-                  </button>
-                  <button
-                    type="button"
-                    className={!inputs.metro ? 'is-active' : ''}
-                    aria-pressed={!inputs.metro}
-                    onClick={() => update('metro', false)}
-                  >
-                    Non-metro
-                  </button>
-                </div>
+                <label htmlFor="hra-city" className="field__label">
+                  City for HRA exemption
+                  <span className="field__hint">Old regime only</span>
+                </label>
+                <select
+                  id="hra-city"
+                  value={inputs.hraCity}
+                  onChange={(event) => update('hraCity', event.target.value as HraCityId)}
+                >
+                  <optgroup label="50% of salary (Rule 279)">
+                    {fiftyPercentCities.map((city) => (
+                      <option key={city.id} value={city.id}>
+                        {city.label}
+                      </option>
+                    ))}
+                  </optgroup>
+                  <optgroup label="40% of salary">
+                    {otherCities.map((city) => (
+                      <option key={city.id} value={city.id}>
+                        {city.label}
+                      </option>
+                    ))}
+                  </optgroup>
+                </select>
                 <p className="field__note">
-                  Metro: Delhi, Mumbai, Kolkata or Chennai (for HRA exemption).
+                  Rule 279, Income-tax Rules, 2026: the 50% limit applies to
+                  Mumbai, Kolkata, Delhi, Chennai, Hyderabad, Pune, Ahmedabad
+                  and Bengaluru. Other cities: 40%.
                 </p>
               </div>
             </div>
@@ -193,7 +195,6 @@ export function TaxCalculator() {
               <NumberField
                 id="other-income"
                 label="Other income"
-                hint="Interest, etc."
                 value={inputs.otherIncomeAnnual}
                 onChange={(value) => update('otherIncomeAnnual', value)}
                 suffix="/ year"
@@ -205,27 +206,27 @@ export function TaxCalculator() {
             <legend>Deductions &amp; exemptions (old regime only)</legend>
             <div className="field-grid">
               <NumberField
-                id="deduction-80c"
-                label="Section 80C"
-                hint="Max ₹1,50,000"
-                value={inputs.deduction80C}
-                onChange={(value) => update('deduction80C', value)}
+                id="section-123"
+                label="Section 123 (80C)"
+                hint={`Max ${formatINR(taxRules.oldRegime.section123Limit)}`}
+                value={inputs.section123}
+                onChange={(value) => update('section123', value)}
                 suffix="/ year"
               />
               <NumberField
-                id="deduction-80d"
-                label="Section 80D"
-                hint="Max ₹25,000"
-                value={inputs.deduction80D}
-                onChange={(value) => update('deduction80D', value)}
+                id="section-126"
+                label="Section 126 (80D)"
+                hint={`Max ${formatINR(section126Limit(inputs.ageGroup))}`}
+                value={inputs.section126}
+                onChange={(value) => update('section126', value)}
                 suffix="/ year"
               />
               <NumberField
-                id="deduction-80tta"
-                label="Section 80TTA"
-                hint="Max ₹10,000"
-                value={inputs.deduction80TTA}
-                onChange={(value) => update('deduction80TTA', value)}
+                id="section-153"
+                label="Section 153 (80TTA/80TTB)"
+                hint={`Max ${formatINR(section153Limit(inputs.ageGroup))}`}
+                value={inputs.section153}
+                onChange={(value) => update('section153', value)}
                 suffix="/ year"
               />
               <NumberField
@@ -237,22 +238,23 @@ export function TaxCalculator() {
               />
             </div>
             <p className="field__note">
-              HRA exemption and Chapter VI-A deductions are not available under
-              the new tax regime.
+              Section 126 (80D) limit is ₹25,000, or ₹50,000 for senior
+              citizens. Section 153 (80TTA/80TTB) allows up to ₹10,000 on
+              savings account interest, or ₹50,000 on deposits for senior
+              citizens. HRA exemption and these deductions are not available
+              under the new regime.
             </p>
           </fieldset>
 
           <div className="tax-calculator__form-actions">
             <button
               type="button"
-              className="btn btn--outline"
-              onClick={() => setInputs(defaultInputs)}
+              className="btn btn--outline btn--sm"
+              onClick={() => setInputs(emptyInputs)}
             >
               Reset values
             </button>
-            <p className="field__note">
-              Results update automatically as you type.
-            </p>
+            <p className="field__note">Results update automatically as you type.</p>
           </div>
         </div>
       </div>
@@ -261,13 +263,9 @@ export function TaxCalculator() {
         <div className="result-card">
           <div className="result-card__head">
             <div>
-              <p className="eyebrow eyebrow--blue">Your estimate</p>
-              <h2>FY 2026-27 (AY 2027-28)</h2>
+              <p className="result-card__kicker">Old vs new regime</p>
+              <h2>{taxYearLabel}</h2>
             </div>
-            <span className="result-card__badge">
-              <SparklesIcon width={15} height={15} />
-              Live
-            </span>
           </div>
 
           {hasIncome ? (
@@ -286,7 +284,7 @@ export function TaxCalculator() {
                       {result.recommended === 'new' ? 'new' : 'old'} regime
                     </strong>{' '}
                     saves you <strong>{formatINR(result.savings)}</strong> in
-                    tax this year.
+                    tax.
                   </>
                 )}
               </p>
@@ -307,9 +305,7 @@ export function TaxCalculator() {
               return (
                 <div
                   key={regime}
-                  className={`regime-card${
-                    isRecommended ? ' regime-card--winner' : ''
-                  }`}
+                  className={`regime-card${isRecommended ? ' regime-card--winner' : ''}`}
                 >
                   <div className="regime-card__top">
                     <h3>{regime === 'old' ? 'Old regime' : 'New regime'}</h3>
@@ -317,10 +313,8 @@ export function TaxCalculator() {
                       <span className="regime-card__tag">Recommended</span>
                     )}
                   </div>
-                  <p className="regime-card__tax">
-                    {formatINR(breakdown.totalTax)}
-                  </p>
-                  <p className="regime-card__caption">Estimated tax payable</p>
+                  <p className="regime-card__tax">{formatINR(breakdown.totalTax)}</p>
+                  <p className="regime-card__caption">Tax payable</p>
                   <dl className="regime-card__stats">
                     <div>
                       <dt>Taxable income</dt>
@@ -356,15 +350,11 @@ export function TaxCalculator() {
                       <tr key={row.label} className={bold ? 'is-strong' : ''}>
                         <th scope="row">{row.label}</th>
                         <td>
-                          {row.negative && row.getValue(result.oldRegime) > 0
-                            ? '− '
-                            : ''}
+                          {row.negative && row.getValue(result.oldRegime) > 0 ? '− ' : ''}
                           {formatINR(row.getValue(result.oldRegime))}
                         </td>
                         <td>
-                          {row.negative && row.getValue(result.newRegime) > 0
-                            ? '− '
-                            : ''}
+                          {row.negative && row.getValue(result.newRegime) > 0 ? '− ' : ''}
                           {formatINR(row.getValue(result.newRegime))}
                         </td>
                       </tr>
@@ -378,8 +368,7 @@ export function TaxCalculator() {
           <p className="result-card__disclaimer">
             Indicative estimate for resident individuals only. It does not
             include special-rate income such as capital gains, employer NPS
-            contributions, professional tax or other cess. Please consult us
-            before filing.
+            contributions, professional tax or other cess.
           </p>
         </div>
       </aside>

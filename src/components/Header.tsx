@@ -1,6 +1,13 @@
-import { useEffect, useRef, useState } from 'react';
-import { Link, NavLink, useLocation } from 'react-router-dom';
-import { serviceGroups, site, whatsappUrl } from '../content/site';
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type KeyboardEvent as ReactKeyboardEvent,
+} from 'react';
+import { Link, NavLink } from 'react-router-dom';
+import { serviceCategories, allServices } from '../content/services';
+import { site, whatsappUrl } from '../content/site';
 import {
   ChevronDownIcon,
   CloseIcon,
@@ -14,16 +21,24 @@ export function Header() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [servicesOpen, setServicesOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
-  const location = useLocation();
+  const dropdownButtonRef = useRef<HTMLButtonElement>(null);
+  const dropdownMenuRef = useRef<HTMLDivElement>(null);
+  const focusMenuOnOpen = useRef(false);
+  const mobileNavRef = useRef<HTMLElement>(null);
 
-  useEffect(() => {
+  const closeMenus = useCallback(() => {
     setMobileOpen(false);
     setServicesOpen(false);
-  }, [location.pathname]);
+  }, []);
+
+  const closeServices = useCallback((restoreFocus = false) => {
+    setServicesOpen(false);
+    if (restoreFocus) dropdownButtonRef.current?.focus();
+  }, []);
 
   useEffect(() => {
     if (!servicesOpen) return;
-    const onPointerDown = (event: MouseEvent) => {
+    const onPointerDown = (event: MouseEvent | TouchEvent) => {
       if (
         dropdownRef.current &&
         !dropdownRef.current.contains(event.target as Node)
@@ -32,45 +47,77 @@ export function Header() {
       }
     };
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setServicesOpen(false);
+      if (event.key === 'Escape') closeServices(true);
     };
     document.addEventListener('mousedown', onPointerDown);
+    document.addEventListener('touchstart', onPointerDown);
     document.addEventListener('keydown', onKeyDown);
     return () => {
       document.removeEventListener('mousedown', onPointerDown);
+      document.removeEventListener('touchstart', onPointerDown);
       document.removeEventListener('keydown', onKeyDown);
     };
+  }, [servicesOpen, closeServices]);
+
+  useEffect(() => {
+    if (!servicesOpen || !focusMenuOnOpen.current) return;
+    focusMenuOnOpen.current = false;
+    dropdownMenuRef.current
+      ?.querySelector<HTMLAnchorElement>('a')
+      ?.focus();
   }, [servicesOpen]);
 
   useEffect(() => {
-    document.body.classList.toggle('nav-open', mobileOpen);
-    return () => document.body.classList.remove('nav-open');
+    if (!mobileOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setMobileOpen(false);
+        document.getElementById('nav-toggle')?.focus();
+      }
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
   }, [mobileOpen]);
+
+  useEffect(() => {
+    document.body.classList.toggle('nav-open', mobileOpen || servicesOpen);
+    return () => document.body.classList.remove('nav-open');
+  }, [mobileOpen, servicesOpen]);
 
   const navClass = ({ isActive }: { isActive: boolean }) =>
     `nav-link${isActive ? ' nav-link--active' : ''}`;
+
+  const openServicesWithKeyboard = () => {
+    focusMenuOnOpen.current = true;
+    setServicesOpen(true);
+  };
+
+  const onDropdownButtonKeyDown = (event: ReactKeyboardEvent<HTMLButtonElement>) => {
+    if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      openServicesWithKeyboard();
+    } else if (event.key === 'Escape' && servicesOpen) {
+      event.preventDefault();
+      closeServices(true);
+    }
+  };
 
   return (
     <header className="site-header">
       <div className="topbar">
         <div className="container topbar__inner">
           <Link to="/tax" className="topbar__link">
-            <span className="topbar__pill">New</span>
-            <span>
-              Updated for FY 2026-27 — try our free Income Tax Calculator (AY
-              2027-28)
-            </span>
-            <span aria-hidden="true">→</span>
+            Income Tax Calculator for Tax Year 2026-27
           </Link>
         </div>
       </div>
 
       <div className="navbar">
         <div className="container navbar__inner">
-          <Logo variant="light" />
+          <Logo tone="ink" onClick={closeMenus} />
 
           <nav className="nav-desktop" aria-label="Primary">
-            <NavLink to="/" end className={navClass}>
+            <NavLink to="/" end className={navClass} onClick={closeMenus}>
               Home
             </NavLink>
 
@@ -79,58 +126,75 @@ export function Header() {
               ref={dropdownRef}
             >
               <button
+                ref={dropdownButtonRef}
                 type="button"
                 className="nav-link nav-dropdown__button"
                 aria-expanded={servicesOpen}
-                aria-haspopup="true"
+                aria-controls="services-menu"
                 onClick={() => setServicesOpen((open) => !open)}
+                onKeyDown={onDropdownButtonKeyDown}
               >
                 Services
-                <ChevronDownIcon className="nav-dropdown__chevron" width={16} height={16} />
+                <ChevronDownIcon
+                  className="nav-dropdown__chevron"
+                  width={15}
+                  height={15}
+                />
               </button>
-              <div className="nav-dropdown__menu" role="menu">
-                {serviceGroups.map((group) => (
-                  <NavLink
-                    key={group.path}
-                    to={group.path}
-                    role="menuitem"
-                    className="nav-dropdown__item"
-                  >
-                    <span className="nav-dropdown__item-title">{group.title}</span>
-                    <span className="nav-dropdown__item-desc">
-                      {group.description}
-                    </span>
-                  </NavLink>
-                ))}
+              <div id="services-menu" ref={dropdownMenuRef} className="nav-dropdown__menu">
+                <Link to="/services" className="nav-dropdown__all" onClick={closeMenus}>
+                  All services
+                  <span>{allServices.length}</span>
+                </Link>
+                <ul className="nav-dropdown__list">
+                  {serviceCategories.map((category) => (
+                    <li key={category.id}>
+                      <Link
+                        to={category.path}
+                        className="nav-dropdown__item"
+                        onClick={closeMenus}
+                      >
+                        <span className="nav-dropdown__item-title">
+                          {category.title}
+                        </span>
+                        <span className="nav-dropdown__item-count">
+                          {category.items.length} services
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
               </div>
             </div>
 
-            <NavLink to="/about" className={navClass}>
+            <NavLink to="/about" className={navClass} onClick={closeMenus}>
               About
-            </NavLink>
-
-            <NavLink to="/tax" className={navClass}>
-              Tax Calculator
             </NavLink>
           </nav>
 
           <div className="navbar__actions">
-            <a href={site.phoneHref} className="navbar__phone" aria-label={`Call ${site.phoneDisplay}`}>
-              <PhoneIcon width={17} height={17} />
+            <a
+              href={site.phoneHref}
+              className="navbar__phone"
+              aria-label={`Call ${site.phoneDisplay}`}
+            >
+              <PhoneIcon width={16} height={16} />
               <span>{site.phoneDisplay}</span>
             </a>
             <a
               href={whatsappUrl(
-                'Hello B.V. Swami & Co., I would like to know more about your services.',
+                'Hello B.V. Swami & Co., I have an enquiry.',
               )}
               className="btn btn--whatsapp btn--sm navbar__whatsapp"
               target="_blank"
               rel="noopener noreferrer"
+              aria-label="Chat with B.V. Swami & Co. on WhatsApp (opens WhatsApp)"
             >
-              <WhatsAppIcon width={17} height={17} />
+              <WhatsAppIcon width={16} height={16} />
               <span>WhatsApp</span>
             </a>
             <button
+              id="nav-toggle"
               type="button"
               className="nav-toggle"
               aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
@@ -138,51 +202,49 @@ export function Header() {
               aria-controls="mobile-nav"
               onClick={() => setMobileOpen((open) => !open)}
             >
-              {mobileOpen ? <CloseIcon width={24} height={24} /> : <MenuIcon width={24} height={24} />}
+              {mobileOpen ? (
+                <CloseIcon width={22} height={22} />
+              ) : (
+                <MenuIcon width={22} height={22} />
+              )}
             </button>
           </div>
         </div>
 
         {mobileOpen && (
-          <nav id="mobile-nav" className="mobile-nav" aria-label="Mobile">
+          <nav
+            id="mobile-nav"
+            ref={mobileNavRef}
+            className="mobile-nav"
+            aria-label="Mobile"
+          >
             <div className="container mobile-nav__inner">
-              <NavLink to="/" end className={navClass}>
+              <NavLink to="/" end className={navClass} onClick={closeMenus}>
                 Home
               </NavLink>
-              <NavLink to="/about" className={navClass}>
+              <NavLink to="/about" className={navClass} onClick={closeMenus}>
                 About
-              </NavLink>
-              <NavLink to="/tax" className={navClass}>
-                Tax Calculator
               </NavLink>
               <div className="mobile-nav__group">
                 <span className="mobile-nav__label">Services</span>
-                {serviceGroups.map((group) => (
+                <NavLink
+                  to="/services"
+                  end
+                  className="mobile-nav__sublink mobile-nav__sublink--all"
+                  onClick={closeMenus}
+                >
+                  All services
+                </NavLink>
+                {serviceCategories.map((category) => (
                   <NavLink
-                    key={group.path}
-                    to={group.path}
+                    key={category.path}
+                    to={category.path}
                     className="mobile-nav__sublink"
+                    onClick={closeMenus}
                   >
-                    {group.title}
+                    {category.title}
                   </NavLink>
                 ))}
-              </div>
-              <div className="mobile-nav__actions">
-                <a href={site.phoneHref} className="btn btn--outline btn--block">
-                  <PhoneIcon width={17} height={17} />
-                  {site.phoneDisplay}
-                </a>
-                <a
-                  href={whatsappUrl(
-                    'Hello B.V. Swami & Co., I would like to know more about your services.',
-                  )}
-                  className="btn btn--whatsapp btn--block"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <WhatsAppIcon width={17} height={17} />
-                  Chat on WhatsApp
-                </a>
               </div>
             </div>
           </nav>
