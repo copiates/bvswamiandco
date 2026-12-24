@@ -1,0 +1,23 @@
+{
+  "short_name": "B.V. Swami & Co.",
+  "name": "B.V. Swami & Co. - Chartered Accountants",
+  "description": "Chartered accountancy firm in Bengaluru offering audit, taxation, registration, filing and financial advisory services since 2000.",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#0b1629",
+  "background_color": "#ffffff"
+}
