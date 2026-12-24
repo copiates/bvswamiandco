@@ -64,3 +64,8 @@ custom domain later, update `url` in `src/content/site.ts` and in `public/robots
 ```bash
 vercel --prod      # deploy current working tree to production
 ```
+
+> **Auto-deploy note:** the project's old Git link pointed at the deleted `copiates/cope`
+> repository and has been removed. To deploy automatically on every push to `main`, open
+> Vercel → `bvswamiandco` → Settings → Git and connect `copiates/bvswamiandco` (grant the Vercel
+> GitHub App access to the new repository if prompted).
