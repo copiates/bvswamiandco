@@ -8,51 +8,31 @@ import {
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { serviceCategories } from '../content/services';
 import { site } from '../content/site';
-import {
-  PhoneIcon,
-  PinIcon,
-  WhatsAppIcon,
-} from './Icons';
+import { PhoneIcon, WhatsAppIcon } from './Icons';
 import { Logo } from './Logo';
 
 export function Header() {
   const { pathname } = useLocation();
-  const [mobileOpen, setMobileOpen] = useState(false);
   const [servicesOpen, setServicesOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const dropdownButtonRef = useRef<HTMLButtonElement>(null);
   const dropdownMenuRef = useRef<HTMLUListElement>(null);
-  const menuButtonRef = useRef<HTMLButtonElement>(null);
   const focusMenuOnOpen = useRef(false);
 
-  const closeMenus = useCallback(() => {
-    setMobileOpen(false);
-    setServicesOpen(false);
-  }, []);
+  const closeServices = useCallback(() => setServicesOpen(false), []);
 
   useEffect(() => {
-    if (!servicesOpen && !mobileOpen) return;
+    if (!servicesOpen) return;
 
     const onPointerDown = (event: MouseEvent | TouchEvent) => {
       const target = event.target as Element | null;
-      if (servicesOpen && !target?.closest('.dd')) {
-        setServicesOpen(false);
-      }
-      if (mobileOpen && !target?.closest('#nav') && !target?.closest('.menu')) {
-        setMobileOpen(false);
-      }
+      if (!target?.closest('.dd')) setServicesOpen(false);
     };
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return;
-      if (servicesOpen) {
-        setServicesOpen(false);
-        dropdownButtonRef.current?.focus();
-      }
-      if (mobileOpen) {
-        setMobileOpen(false);
-        menuButtonRef.current?.focus();
-      }
+      setServicesOpen(false);
+      dropdownButtonRef.current?.focus();
     };
 
     document.addEventListener('mousedown', onPointerDown);
@@ -63,7 +43,7 @@ export function Header() {
       document.removeEventListener('touchstart', onPointerDown);
       document.removeEventListener('keydown', onKeyDown);
     };
-  }, [servicesOpen, mobileOpen]);
+  }, [servicesOpen]);
 
   useEffect(() => {
     if (!servicesOpen || !focusMenuOnOpen.current) return;
@@ -83,87 +63,94 @@ export function Header() {
   };
 
   const isServicePage = pathname.startsWith('/services/');
+  const navClass = ({ isActive }: { isActive: boolean }) =>
+    isActive ? 'is-active' : undefined;
 
   return (
     <header className="site-header">
-      <div className="wrap">
-        <Logo onClick={closeMenus} current={pathname === '/'} />
+      <div className="tax-banner">
+        <div className="wrap">
+          <Link to="/tax" onClick={closeServices}>
+            Updated for Tax Year 2026-27, The Income Tax Calculator is now live!
+          </Link>
+        </div>
+      </div>
 
-        <button
-          ref={menuButtonRef}
-          type="button"
-          className="menu"
-          aria-expanded={mobileOpen}
-          aria-controls="nav"
-          onClick={() => setMobileOpen((open) => !open)}
-        >
-          Menu
-        </button>
+      <div className="main-header">
+        <div className="wrap main-header__inner">
+          <Logo onClick={closeServices} current={pathname === '/'} />
 
-        <nav id="nav" className={mobileOpen ? 'open' : undefined} aria-label="Main">
-          <div className={`dd${servicesOpen ? ' is-open' : ''}`} ref={dropdownRef}>
-            <button
-              ref={dropdownButtonRef}
-              type="button"
-              className={isServicePage ? 'is-active' : undefined}
-              aria-expanded={servicesOpen}
-              aria-controls="sub"
-              onClick={() => setServicesOpen((open) => !open)}
-              onKeyDown={onDropdownKeyDown}
+          <nav className="main-nav" aria-label="Main">
+            <NavLink to="/" end className={navClass} onClick={closeServices}>
+              Home
+            </NavLink>
+
+            <div className={`dd${servicesOpen ? ' is-open' : ''}`} ref={dropdownRef}>
+              <button
+                ref={dropdownButtonRef}
+                type="button"
+                className={isServicePage ? 'is-active' : undefined}
+                aria-expanded={servicesOpen}
+                aria-controls="sub"
+                onClick={() => setServicesOpen((open) => !open)}
+                onKeyDown={onDropdownKeyDown}
+              >
+                Services <span aria-hidden="true">▾</span>
+              </button>
+              <ul id="sub" ref={dropdownMenuRef}>
+                {serviceCategories.map((category) => {
+                  const active = pathname === category.path;
+                  return (
+                    <li key={category.id}>
+                      <Link
+                        to={category.path}
+                        onClick={closeServices}
+                        className={active ? 'is-active' : undefined}
+                        aria-current={active ? 'page' : undefined}
+                      >
+                        {category.title}
+                        <small>{category.navDescription}</small>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+
+            <NavLink to="/about" className={navClass} onClick={closeServices}>
+              About
+            </NavLink>
+          </nav>
+
+          <div className="header-actions">
+            <a
+              href={`https://wa.me/${site.whatsappNumber}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Chat with B.V. Swami & Co. on WhatsApp (opens WhatsApp)"
             >
-              Services <span aria-hidden="true">▾</span>
-            </button>
-            <ul id="sub" ref={dropdownMenuRef}>
-              {serviceCategories.map((category) => {
-                const active = pathname === category.path;
-                return (
-                  <li key={category.id}>
-                    <Link
-                      to={category.path}
-                      onClick={closeMenus}
-                      className={active ? 'is-active' : undefined}
-                      aria-current={active ? 'page' : undefined}
-                    >
-                      {category.title}
-                      <small>{category.navDescription}</small>
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
+              <WhatsAppIcon />
+              <span>WhatsApp</span>
+            </a>
+            <a href={site.phoneHref} aria-label={`Call ${site.phoneDisplay}`}>
+              <PhoneIcon />
+              <span>{site.phoneDisplay}</span>
+            </a>
           </div>
+        </div>
+      </div>
 
-          <NavLink to="/about" onClick={closeMenus}>
-            About
-          </NavLink>
-          <NavLink to="/tax" onClick={closeMenus}>
-            Tax calculator
-          </NavLink>
-        </nav>
-
-        <div className="act">
+      <div className="practice-band">
+        <div className="wrap practice-band__inner">
+          <p className="practice-name">B.V. Swami &amp; Co, Chartered Accountants</p>
           <a
-            href="#map"
-            title="See us on the map below"
-            aria-label="Find us on the map below"
-            onClick={closeMenus}
-          >
-            <PinIcon />
-            <span>Find us</span>
-          </a>
-          <a
-            href={`https://wa.me/${site.whatsappNumber}`}
-            aria-label="WhatsApp"
+            className="practice-address"
+            href={site.mapsUrl}
             target="_blank"
             rel="noopener noreferrer"
-            onClick={closeMenus}
+            aria-label={`${site.address} — open in Google Maps`}
           >
-            <WhatsAppIcon />
-            <span>WhatsApp</span>
-          </a>
-          <a href={site.phoneHref} aria-label="Call" onClick={closeMenus}>
-            <PhoneIcon />
-            <span>Call</span>
+            {site.address}
           </a>
         </div>
       </div>

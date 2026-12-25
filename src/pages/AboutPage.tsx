@@ -31,20 +31,7 @@ export function AboutPage() {
                 <p className="partner-qualified">
                   <strong>Qualified:</strong> {member.qualified}
                 </p>
-                {member.specialisations.length > 0 && (
-                  <div className="partner-spec">
-                    <h3>Specialisations</h3>
-                    <ul>
-                      {member.specialisations.map((item) => (
-                        <li key={item}>{item}</li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-                <details className="partner-bio">
-                  <summary>Read full profile</summary>
-                  <p>{member.description}</p>
-                </details>
+                <p className="partner-bio">{member.description}</p>
               </article>
             ))}
           </div>

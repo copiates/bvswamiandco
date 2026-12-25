@@ -49,18 +49,20 @@ export function Footer() {
           </p>
         </div>
 
-        <div id="map">
-          <iframe
-            title="Map to B.V. Swami & Co."
-            loading="lazy"
-            src="https://www.google.com/maps?q=SR+Harmony,+4th+Cross,+10th+Main+Rd,+Indiranagar,+Bengaluru+560038&output=embed"
-          />
-          <p>
-            <a href={site.mapsUrl}>
-              <u>Get directions</u>
-            </a>
-          </p>
-        </div>
+        <a
+          id="map"
+          className="map-link"
+          href={site.mapsUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`Open ${site.address} in Google Maps`}
+        >
+          <span className="map-link__pin" aria-hidden="true">
+            <MapPinIcon />
+          </span>
+          <span className="map-link__address">{site.address}</span>
+          <span className="map-link__cta">Open in Google Maps</span>
+        </a>
       </div>
     </footer>
   );
