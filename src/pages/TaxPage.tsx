@@ -1,5 +1,4 @@
 import { Link } from 'react-router-dom';
-import { CalculatorIcon } from '../components/Icons';
 import { TaxCalculator } from '../components/TaxCalculator';
 import { PageHero } from '../components/PageHero';
 import { taxRules, taxYearLabel } from '../content/taxRules';
@@ -21,19 +20,16 @@ export function TaxPage() {
       <PageHero
         title={`Income Tax Calculator — ${taxYearLabel}`}
         description={`Enter your salary and deductions to compare tax under the old and new regimes for ${taxYearLabel}.`}
-        crumbs={[{ label: 'Home', to: '/' }, { label: 'Tax Calculator' }]}
+        crumbs={[{ label: 'Home', to: '/' }, { label: 'Tax calculator' }]}
       />
 
-      <section className="section section--tighter">
-        <div className="container">
+      <section className="page-section">
+        <div className="wrap">
           <TaxCalculator />
 
           <div className="tax-notes">
             <div className="tax-notes__card">
-              <h2>
-                <CalculatorIcon width={20} height={20} />
-                New regime slabs — {taxYearLabel}
-              </h2>
+              <h2>New regime slabs — {taxYearLabel}</h2>
               <div className="table-scroll">
                 <table className="slab-table">
                   <thead>
@@ -46,7 +42,9 @@ export function TaxPage() {
                     {slabs.map((slab, index) => (
                       <tr key={slab.upTo}>
                         <td>{slabRange(index)}</td>
-                        <td>{slab.rate === 0 ? 'Nil' : `${Math.round(slab.rate * 100)}%`}</td>
+                        <td>
+                          {slab.rate === 0 ? 'Nil' : `${Math.round(slab.rate * 100)}%`}
+                        </td>
                       </tr>
                     ))}
                   </tbody>
@@ -64,7 +62,7 @@ export function TaxPage() {
 
             <div className="tax-notes__card">
               <h2>Notes on the calculation</h2>
-              <ul className="doc-list doc-list--compact tax-notes__list">
+              <ul className="notes-list">
                 <li>
                   The new regime is the default; the old regime applies only if
                   you opt for it and claim eligible deductions.
@@ -83,8 +81,8 @@ export function TaxPage() {
                 </li>
                 <li>
                   A 4% health and education cess applies on tax plus surcharge
-                  under both regimes. Surcharge applies above ₹50 lakh; the
-                  new regime caps surcharge at 25%.
+                  under both regimes. Surcharge applies above ₹50 lakh; the new
+                  regime caps surcharge at 25%.
                 </li>
                 <li>
                   This calculator provides an indicative estimate for resident

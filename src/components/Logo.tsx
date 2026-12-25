@@ -2,29 +2,27 @@ import { Link } from 'react-router-dom';
 import { HomeIcon } from './Icons';
 
 interface LogoProps {
-  /** `ink` on light surfaces, `paper` on dark surfaces. */
-  tone?: 'ink' | 'paper';
-  className?: string;
   onClick?: () => void;
+  /** True on the home page so the brand is marked as the current page. */
+  current?: boolean;
 }
 
 /**
- * Simple home icon beside the firm name — the single link back to `/`.
- * Deliberately no monogram or external image so it cannot be mistaken for a
- * firm logo or fail to load.
+ * Header brand: home icon + firm name linking to `/`. This is the only place
+ * the home icon is used.
  */
-export function Logo({ tone = 'ink', className = '', onClick }: LogoProps) {
+export function Logo({ onClick, current = false }: LogoProps) {
   return (
     <Link
+      className="brand"
       to="/"
-      className={`brand-logo brand-logo--${tone} ${className}`.trim()}
-      aria-label="B.V. Swami & Co., Chartered Accountants — home"
       onClick={onClick}
+      aria-current={current ? 'page' : undefined}
     >
-      <HomeIcon className="brand-logo__icon" width={28} height={28} />
-      <span className="brand-logo__text">
-        <span className="brand-logo__name">B.V. Swami &amp; Co.</span>
-        <span className="brand-logo__tagline">Chartered Accountants</span>
+      <HomeIcon />
+      <span className="name">
+        B.V. Swami &amp; Co.
+        <small>Chartered Accountants</small>
       </span>
     </Link>
   );

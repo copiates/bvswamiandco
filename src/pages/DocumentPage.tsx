@@ -1,11 +1,11 @@
 import { Link, useParams } from 'react-router-dom';
 import { documents, getDocument, type DocBlock } from '../content/documents';
-import { site, whatsappUrl } from '../content/site';
 import {
-  FileTextIcon,
-  PrinterIcon,
-  WhatsAppIcon,
-} from '../components/Icons';
+  getServiceByDocSlug,
+  splitServiceTitle,
+} from '../content/services';
+import { whatsappUrl } from '../content/site';
+import { WhatsAppIcon } from '../components/Icons';
 import { PageHero } from '../components/PageHero';
 import { NotFoundPage } from './NotFoundPage';
 
@@ -61,45 +61,56 @@ export function DocumentPage() {
   const previous = documents[(currentIndex - 1 + total) % total];
   const next = documents[(currentIndex + 1) % total];
 
-  const docUrl = `${site.url}/documents/${doc.slug}`;
+  const service = getServiceByDocSlug(doc.slug);
+  const parsed = service ? splitServiceTitle(service.title) : null;
+  const kicker =
+    parsed?.badge ? (
+      <>
+        <span className="badge">{parsed.badge}</span>
+        <span>{parsed.label}</span>
+      </>
+    ) : undefined;
+
+  const docUrl = `https://bvswamiandco.vercel.app/documents/${doc.slug}`;
   const shareMessage = `${doc.title}\n${docUrl}`;
+  const helpMessage = `Hello B.V. Swami & Co., I need help with ${doc.title}.`;
 
   return (
     <>
       <PageHero
         title={doc.title}
+        kicker={kicker}
         crumbs={[
           { label: 'Home', to: '/' },
-          { label: 'Services', to: '/services' },
+          { label: 'Services', to: '/#services' },
           { label: categoryLabel, to: categoryPath },
           { label: doc.shortTitle },
         ]}
       />
 
-      <section className="section">
-        <div className="container doc-layout">
+      <section className="page-section">
+        <div className="wrap doc-layout">
           <article className="doc-article">
-            <div className="doc-article__toolbar">
+            <div className="doc-toolbar">
               <Link to={categoryPath} className="back-link">
                 ← Back to {categoryLabel}
               </Link>
-              <div className="doc-article__actions no-print">
+              <div className="doc-toolbar__actions no-print">
                 <a
                   href={whatsappUrl(shareMessage)}
-                  className="btn btn--whatsapp btn--sm"
+                  className="text-action"
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={`Share this list on WhatsApp (opens WhatsApp): ${doc.title}`}
                 >
-                  <WhatsAppIcon width={16} height={16} />
+                  <WhatsAppIcon />
                   Share this list on WhatsApp
                 </a>
                 <button
                   type="button"
-                  className="btn btn--outline btn--sm"
+                  className="text-action"
                   onClick={() => window.print()}
                 >
-                  <PrinterIcon width={16} height={16} />
                   Print
                 </button>
               </div>
@@ -107,6 +118,19 @@ export function DocumentPage() {
 
             <div className="doc-article__body">
               {doc.blocks.map(renderBlock)}
+            </div>
+
+            <div className="doc-cta">
+              <a
+                href={whatsappUrl(helpMessage)}
+                className="btn"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`Send us a WhatsApp about ${doc.title} (opens WhatsApp)`}
+              >
+                <WhatsAppIcon />
+                Send us a WhatsApp
+              </a>
             </div>
 
             <nav className="doc-pager no-print" aria-label="Previous and next service">
@@ -134,24 +158,19 @@ export function DocumentPage() {
               <h2>Need help?</h2>
               <p>Ask about this checklist on WhatsApp.</p>
               <a
-                href={whatsappUrl(
-                  `Hello B.V. Swami & Co., I need help with ${doc.title}.`,
-                )}
-                className="btn btn--whatsapp btn--block"
+                href={whatsappUrl(helpMessage)}
+                className="side-link"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={`Ask about ${doc.title} on WhatsApp (opens WhatsApp)`}
               >
-                <WhatsAppIcon width={17} height={17} />
+                <WhatsAppIcon />
                 Ask on WhatsApp
               </a>
             </div>
 
             <div className="side-card side-card--links">
-              <h2>
-                <FileTextIcon width={17} height={17} />
-                All document checklists
-              </h2>
+              <h2>All document checklists</h2>
               {(['Registration', 'Filing'] as const).map((category) => (
                 <div key={category} className="side-card__group">
                   <p className="side-card__label">{category}</p>

@@ -8,7 +8,6 @@ import {
   FilingPage,
   FinancialServicesPage,
   RegistrationPage,
-  ServicesOverviewPage,
 } from './pages/ServicesPages';
 import { TaxPage } from './pages/TaxPage';
 
@@ -19,12 +18,12 @@ export function App() {
         <Route index element={<HomePage />} />
         <Route path="about" element={<AboutPage />} />
         <Route path="tax" element={<TaxPage />} />
-        <Route path="services">
-          <Route index element={<ServicesOverviewPage />} />
-          <Route path="registration" element={<RegistrationPage />} />
-          <Route path="filing" element={<FilingPage />} />
-          <Route path="financial-services" element={<FinancialServicesPage />} />
-        </Route>
+        <Route path="services/registration" element={<RegistrationPage />} />
+        <Route path="services/filing" element={<FilingPage />} />
+        <Route
+          path="services/financial-services"
+          element={<FinancialServicesPage />}
+        />
         <Route path="documents/:slug" element={<DocumentPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>

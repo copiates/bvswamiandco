@@ -18,7 +18,7 @@ const documentMeta: RouteMeta[] = documents.map((doc) => ({
 export const routes: RouteMeta[] = [
   {
     path: '/',
-    title: 'BV Swami & Co - Professional Services',
+    title: 'B.V. Swami & Co., Chartered Accountants',
     description:
       'BV Swami & Co provides professional accounting, tax, and business registration services in India.',
   },
@@ -26,12 +26,6 @@ export const routes: RouteMeta[] = [
     path: '/about',
     title: `Our Team | ${BRAND}`,
     description: 'Our Team at BV Swami & Co, Chartered Accountants.',
-  },
-  {
-    path: '/services',
-    title: `Services | ${BRAND}`,
-    description:
-      'Registration Services, Filing Services and Financial Services offered by BV Swami & Co.',
   },
   {
     path: '/tax',

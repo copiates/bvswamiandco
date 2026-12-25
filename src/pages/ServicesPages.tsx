@@ -1,61 +1,99 @@
+import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import {
+  getCategory,
   serviceCategories,
+  splitServiceTitle,
   whatsappMessageForService,
   type DirectoryService,
+  type ServiceCategory,
 } from '../content/services';
-import { site, whatsappUrl } from '../content/site';
+import { whatsappUrl } from '../content/site';
 import {
+  ArrowRightIcon,
   FileTextIcon,
-  PhoneIcon,
   WhatsAppIcon,
 } from '../components/Icons';
 import { PageHero } from '../components/PageHero';
-import { ServiceDirectory } from '../components/ServiceDirectory';
 
-const registrationCategory = serviceCategories.find((c) => c.id === 'registration')!;
-const filingCategory = serviceCategories.find((c) => c.id === 'filing')!;
-const financialCategory = serviceCategories.find((c) => c.id === 'financial')!;
+function ServiceName({ title }: { title: string }) {
+  const { badge, label } = splitServiceTitle(title);
+  return (
+    <span className="service-name">
+      {badge && <span className="badge">{badge}</span>}
+      <span>{label}</span>
+    </span>
+  );
+}
 
-function ServiceListAction({ service }: { service: DirectoryService }) {
+function ServiceRow({ service }: { service: DirectoryService }) {
+  let actionLabel: string;
+  let ActionIcon: typeof FileTextIcon;
   if (service.action === 'documents' && service.docSlug) {
+    actionLabel = 'Documents list';
+    ActionIcon = FileTextIcon;
     return (
-      <Link
-        to={`/documents/${service.docSlug}`}
-        className="btn btn--outline btn--sm service-row__action"
-      >
-        <FileTextIcon width={16} height={16} />
-        Documents Required
+      <Link to={`/documents/${service.docSlug}`} className="service-row">
+        <ServiceName title={service.title} />
+        <span className="service-row__action">
+          <ActionIcon />
+          <span>{actionLabel}</span>
+        </span>
       </Link>
     );
   }
+
+  actionLabel = 'Ask on WhatsApp';
+  ActionIcon = WhatsAppIcon;
   return (
     <a
       href={whatsappUrl(whatsappMessageForService(service))}
-      className="btn btn--whatsapp btn--sm service-row__action"
+      className="service-row"
       target="_blank"
       rel="noopener noreferrer"
-      aria-label={`Contact us about ${service.title} on WhatsApp (opens WhatsApp)`}
+      aria-label={`${service.title} — Ask on WhatsApp (opens WhatsApp)`}
     >
-      <WhatsAppIcon width={16} height={16} />
-      Contact Us on WhatsApp
+      <ServiceName title={service.title} />
+      <span className="service-row__action">
+        <ActionIcon />
+        <span>{actionLabel}</span>
+      </span>
     </a>
   );
 }
 
-export function ServicesOverviewPage() {
+function ServicePageShell({
+  category,
+  intro,
+  children,
+}: {
+  category: ServiceCategory;
+  intro?: string;
+  children: ReactNode;
+}) {
+  const others = serviceCategories.filter((item) => item.id !== category.id);
   return (
     <>
       <PageHero
-        title="Services"
-        crumbs={[{ label: 'Home', to: '/' }, { label: 'Services' }]}
+        title={category.title}
+        crumbs={[
+          { label: 'Home', to: '/' },
+          { label: 'Services', to: '/#services' },
+          { label: category.title },
+        ]}
       />
-      <section className="section directory-section" aria-labelledby="all-services-heading">
-        <div className="container">
-          <div className="section-heading">
-            <h2 id="all-services-heading">Service directory</h2>
-          </div>
-          <ServiceDirectory />
+      <section className="page-section">
+        <div className="wrap service-page">
+          {intro && <p className="service-intro">{intro}</p>}
+          {children}
+          <nav className="other-services" aria-label="Other service categories">
+            {others.map((item) => (
+              <Link key={item.id} to={item.path} className="other-service">
+                <span>{item.title}</span>
+                <ArrowRightIcon />
+              </Link>
+            ))}
+          </nav>
         </div>
       </section>
     </>
@@ -63,115 +101,51 @@ export function ServicesOverviewPage() {
 }
 
 export function RegistrationPage() {
+  const category = getCategory('registration');
   return (
-    <>
-      <PageHero
-        title="Registration Services"
-        crumbs={[
-          { label: 'Home', to: '/' },
-          { label: 'Services', to: '/services' },
-          { label: 'Registration Services' },
-        ]}
-      />
-      <section className="section">
-        <div className="container service-page">
-          <p className="service-intro">
-            We provide comprehensive registration services for:
-          </p>
-          <ul className="service-index">
-            {registrationCategory.items.map((service) => (
-              <li key={service.id} className="service-row">
-                <span className="service-row__title">{service.title}</span>
-                <ServiceListAction service={service} />
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-    </>
+    <ServicePageShell
+      category={category}
+      intro="We provide comprehensive registration services for:"
+    >
+      <div className="service-list">
+        {category.items.map((service) => (
+          <ServiceRow key={service.id} service={service} />
+        ))}
+      </div>
+    </ServicePageShell>
   );
 }
 
 export function FilingPage() {
+  const category = getCategory('filing');
   return (
-    <>
-      <PageHero
-        title="Filing Services"
-        crumbs={[
-          { label: 'Home', to: '/' },
-          { label: 'Services', to: '/services' },
-          { label: 'Filing Services' },
-        ]}
-      />
-      <section className="section">
-        <div className="container service-page">
-          <p className="service-intro">
-            We provide comprehensive filing services for:
-          </p>
-          <ul className="service-index">
-            {filingCategory.items.map((service) => (
-              <li key={service.id} className="service-row">
-                <span className="service-row__title">{service.title}</span>
-                <ServiceListAction service={service} />
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-    </>
+    <ServicePageShell
+      category={category}
+      intro="We provide comprehensive filing services for:"
+    >
+      <div className="service-list">
+        {category.items.map((service) => (
+          <ServiceRow key={service.id} service={service} />
+        ))}
+      </div>
+    </ServicePageShell>
   );
 }
 
 export function FinancialServicesPage() {
-  const [primary, ...consultation] = financialCategory.items;
-
+  const category = getCategory('financial');
+  const [primary, ...consultation] = category.items;
   return (
-    <>
-      <PageHero
-        title="Financial Services"
-        crumbs={[
-          { label: 'Home', to: '/' },
-          { label: 'Services', to: '/services' },
-          { label: 'Financial Services' },
-        ]}
-      />
-      <section className="section">
-        <div className="container financial-page">
-          <article className="ledger-entry ledger-entry--primary" id={primary.anchor}>
-            <h2>{primary.title}</h2>
-          </article>
-
-          <section className="financial-consultation" aria-labelledby="other-financial-heading">
-            <h2 id="other-financial-heading">Other Financial Consultation for:</h2>
-            <ul className="finance-list">
-              {consultation.map((item) => (
-                <li key={item.id} id={item.anchor} className="finance-entry">
-                  {item.title}
-                </li>
-              ))}
-            </ul>
-          </section>
-
-          <div className="financial-contact">
-            <a
-              href={whatsappUrl(
-                'Hello B.V. Swami & Co., I have an enquiry about Financial Services.',
-              )}
-              className="btn btn--whatsapp"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="WhatsApp B.V. Swami & Co. about Financial Services (opens WhatsApp)"
-            >
-              <WhatsAppIcon width={17} height={17} />
-              WhatsApp
-            </a>
-            <a href={site.phoneHref} className="btn btn--outline">
-              <PhoneIcon width={17} height={17} />
-              {site.phoneDisplay}
-            </a>
-          </div>
-        </div>
-      </section>
-    </>
+    <ServicePageShell category={category}>
+      <div className="service-list">
+        <ServiceRow service={primary} />
+      </div>
+      <h2 className="service-subhead">Other Financial Consultation for:</h2>
+      <div className="service-list">
+        {consultation.map((service) => (
+          <ServiceRow key={service.id} service={service} />
+        ))}
+      </div>
+    </ServicePageShell>
   );
 }

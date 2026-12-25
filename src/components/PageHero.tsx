@@ -10,20 +10,28 @@ interface PageHeroProps {
   title: string;
   description?: string;
   crumbs?: Crumb[];
+  /** Optional badge/context line above the title. */
+  kicker?: ReactNode;
   children?: ReactNode;
 }
 
-/** Inner-page header: breadcrumb, serif title and optional factual description. */
-export function PageHero({ title, description, crumbs, children }: PageHeroProps) {
+/** Inner-page header with breadcrumb, serif title and optional description. */
+export function PageHero({
+  title,
+  description,
+  crumbs,
+  kicker,
+  children,
+}: PageHeroProps) {
   return (
     <section className="page-head">
-      <div className="container page-head__inner">
+      <div className="wrap">
         {crumbs && crumbs.length > 0 && (
-          <nav className="breadcrumbs" aria-label="Breadcrumb">
+          <nav className="crumbs" aria-label="Breadcrumb">
             {crumbs.map((crumb, index) => (
               <Fragment key={`${crumb.label}-${index}`}>
                 {index > 0 && (
-                  <span className="breadcrumbs__sep" aria-hidden="true">
+                  <span className="crumbs__sep" aria-hidden="true">
                     /
                   </span>
                 )}
@@ -36,8 +44,9 @@ export function PageHero({ title, description, crumbs, children }: PageHeroProps
             ))}
           </nav>
         )}
+        {kicker && <div className="page-kicker">{kicker}</div>}
         <h1>{title}</h1>
-        {description && <p className="page-head__desc">{description}</p>}
+        {description && <p className="page-desc">{description}</p>}
         {children}
       </div>
     </section>

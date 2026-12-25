@@ -1,136 +1,116 @@
 import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { animate, createDrawable, stagger } from 'animejs';
+import { animate, stagger } from 'animejs';
 import { welcome } from '../content/home';
-import { site } from '../content/site';
-import { ServiceDirectory } from '../components/ServiceDirectory';
+import { serviceCategories } from '../content/services';
+import {
+  ArrowRightIcon,
+  FilingIcon,
+  FinancialIcon,
+  RegistrationIcon,
+} from '../components/Icons';
+
+const cardIcons = {
+  registration: RegistrationIcon,
+  filing: FilingIcon,
+  financial: FinancialIcon,
+} as const;
 
 export function HomePage() {
-  const heroRef = useRef<HTMLElement>(null);
+  const moreRef = useRef<HTMLDetailsElement>(null);
 
-  // One subtle hero moment on first load: ledger rules draw in while the firm
-  // name and address settle. Content is visible by default (no JS required)
-  // and the whole sequence finishes well under 1.2 seconds.
+  // On desktop the three paragraphs are all visible and the summary is hidden
+  // by CSS. On mobile the first paragraph shows and the native <details>
+  // element reveals the rest with "More about the firm".
   useEffect(() => {
-    const hero = heroRef.current;
-    if (!hero) return;
+    const details = moreRef.current;
+    if (!details) return;
+    const desktop = window.matchMedia('(min-width: 801px)');
+    const sync = () => {
+      details.open = desktop.matches;
+    };
+    sync();
+    desktop.addEventListener('change', sync);
+    return () => desktop.removeEventListener('change', sync);
+  }, []);
+
+  // Approved preview animation: brass rule draws in, cards rise and fade in.
+  // Content is visible by default if scripts fail, and reduced motion is
+  // respected.
+  useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-    const rules = createDrawable(
-      Array.from(hero.querySelectorAll<SVGLineElement>('.hero-ledger__rule')),
-    );
-    const title = hero.querySelector<HTMLElement>('.hero-title');
-    const subtitle = hero.querySelector<HTMLElement>('.hero-subtitle');
-    const address = hero.querySelector<HTMLElement>('.hero-address');
-    const actions = hero.querySelector<HTMLElement>('.hero-actions');
-
-    const animations = [
-      animate(rules, {
-        draw: '0 1',
-        duration: 520,
-        delay: stagger(38),
-        ease: 'outQuad',
-      }),
-    ];
-    const settle = (element: HTMLElement | null, delay: number, distance = 10) => {
-      if (!element) return;
-      animations.push(
-        animate(element, {
-          opacity: [0, 1],
-          translateY: [distance, 0],
-          duration: 520,
-          delay,
-          ease: 'outCubic',
-        }),
-      );
-    };
-    settle(subtitle, 60, 8);
-    settle(title, 120, 14);
-    settle(address, 260, 8);
-    settle(actions, 380, 8);
+    const ruleAnimation = animate('.home-rule', {
+      scaleX: [0, 1],
+      duration: 700,
+      ease: 'outExpo',
+    });
+    const cardAnimation = animate('.home-card', {
+      translateY: [18, 0],
+      opacity: [0, 1],
+      delay: stagger(90),
+      duration: 550,
+      ease: 'outCubic',
+      onComplete: () => {
+        document
+          .querySelectorAll<HTMLElement>('.home-card')
+          .forEach((card) => {
+            card.style.transform = '';
+            card.style.opacity = '';
+          });
+      },
+    });
 
     return () => {
-      animations.forEach((animation) => animation.revert());
+      ruleAnimation.revert();
+      cardAnimation.revert();
     };
   }, []);
 
-  const ledgerLines = Array.from({ length: 10 }, (_, index) => 44 + index * 34);
-
   return (
     <>
-      <section className="hero" ref={heroRef} aria-labelledby="hero-title">
-        <div className="container hero__inner">
-          <div className="hero__content">
-            <p className="hero-subtitle">Chartered Accountants</p>
-            <h1 id="hero-title" className="hero-title">
-              {site.name}
-            </h1>
-            <a
-              className="hero-address"
-              href={site.mapsUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`${site.address} — open location in Google Maps`}
-            >
-              {site.address}
-            </a>
-            <div className="hero-actions">
-              <a href="#service-directory" className="btn btn--primary">
-                Explore services
-              </a>
-              <Link to="/tax" className="btn btn--outline">
-                Income Tax Calculator
-              </Link>
-            </div>
-          </div>
-
-          <div className="hero__ledger" aria-hidden="true">
-            <svg viewBox="0 0 520 400" preserveAspectRatio="xMidYMid slice">
-              <line
-                x1="124"
-                y1="0"
-                x2="124"
-                y2="400"
-                className="hero-ledger__margin"
-              />
-              {ledgerLines.map((y) => (
-                <line
-                  key={y}
-                  x1="0"
-                  y1={y}
-                  x2="520"
-                  y2={y}
-                  className="hero-ledger__rule"
-                />
-              ))}
-            </svg>
-          </div>
+      <section className="wrap intro" aria-labelledby="welcome-heading">
+        <div>
+          <h1 id="welcome-heading">{welcome.title}</h1>
+          <div className="rule home-rule" aria-hidden="true" />
+        </div>
+        <div>
+          <p>{welcome.paragraphs[0]}</p>
+          {/* Rendered open so all three paragraphs are readable if scripts
+              fail; the effect above collapses it to the first paragraph on
+              mobile and hides the summary on desktop. */}
+          <details id="more" ref={moreRef} open>
+            <summary>More about the firm</summary>
+            <p>{welcome.paragraphs[1]}</p>
+            <p>{welcome.paragraphs[2]}</p>
+          </details>
         </div>
       </section>
 
-      <section
-        className="section directory-section"
-        id="service-directory"
-        aria-labelledby="services-heading"
-      >
-        <div className="container">
-          <div className="section-heading">
-            <h2 id="services-heading">Services</h2>
+      <section className="services" id="services" aria-labelledby="services-heading">
+        <div className="wrap">
+          <h2 id="services-heading">Our services</h2>
+          <div className="cards">
+            {serviceCategories.map((category) => {
+              const CardIcon = cardIcons[category.id];
+              return (
+                <Link
+                  key={category.id}
+                  to={category.path}
+                  className="card home-card"
+                >
+                  <CardIcon className="ic" />
+                  <h3>{category.title}</h3>
+                  <p>{category.cardDescription}</p>
+                  <ArrowRightIcon />
+                </Link>
+              );
+            })}
           </div>
-          <ServiceDirectory />
-        </div>
-      </section>
-
-      <section className="section welcome-section" aria-labelledby="welcome-heading">
-        <div className="container welcome-layout">
-          <div className="welcome-heading">
-            <h2 id="welcome-heading">{welcome.title}</h2>
-          </div>
-          <div className="welcome-body">
-            {welcome.paragraphs.map((paragraph) => (
-              <p key={paragraph.slice(0, 32)}>{paragraph}</p>
-            ))}
-          </div>
+          <Link to="/tax" className="tax">
+            <span>Income tax calculator</span>
+            <ArrowRightIcon />
+          </Link>
         </div>
       </section>
     </>
