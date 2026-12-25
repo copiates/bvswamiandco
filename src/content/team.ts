@@ -11,7 +11,7 @@ export interface TeamMember {
 }
 
 export const qualificationKey =
-  'FCA, Fellow Chartered Accountant; ISA, Information Systems Audit; FAFD, Forensic Accounting and Fraud Detection.';
+  'FCA:- Fellow Chartered Accountant; ISA:- Information Systems Audit; FAFD:- Forensic Accounting and Fraud Detection.';
 
 /**
  * Team text supplied by the firm. Years of experience are calculated from the

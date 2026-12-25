@@ -237,6 +237,3 @@ export const splitServiceTitle = (
   if (!match) return { label: title };
   return { badge: match[1], label: match[2] };
 };
-
-export const whatsappMessageForService = (service: DirectoryService) =>
-  `Hello B.V. Swami & Co., I need help with ${service.title}.`;

@@ -15,8 +15,5 @@ export const site = {
     'https://www.google.com/maps/search/?api=1&query=B.V.+Swami+%26+Co,+No+3440,+G-1,+SR+Harmony,+4th+Cross,+10th+Main+Rd,+Indiranagar,+Bengaluru-560038',
 } as const;
 
-/** Builds a wa.me link with a pre-filled message. */
-export const whatsappUrl = (message?: string) => {
-  const base = `https://wa.me/${site.whatsappNumber}`;
-  return message ? `${base}?text=${encodeURIComponent(message)}` : base;
-};
+/** Plain WhatsApp contact link — deliberately no pre-filled message. */
+export const whatsappLink = `https://wa.me/${site.whatsappNumber}`;

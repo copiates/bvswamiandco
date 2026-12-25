@@ -4,10 +4,12 @@ import {
   useRef,
   useState,
   type KeyboardEvent as ReactKeyboardEvent,
+  type MouseEvent as ReactMouseEvent,
+  type PointerEvent as ReactPointerEvent,
 } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { serviceCategories } from '../content/services';
-import { site } from '../content/site';
+import { site, whatsappLink } from '../content/site';
 import { PhoneIcon, WhatsAppIcon } from './Icons';
 import { Logo } from './Logo';
 
@@ -18,20 +20,24 @@ export function Header() {
   const dropdownButtonRef = useRef<HTMLButtonElement>(null);
   const dropdownMenuRef = useRef<HTMLUListElement>(null);
   const focusMenuOnOpen = useRef(false);
+  const hoverOpened = useRef(false);
 
-  const closeServices = useCallback(() => setServicesOpen(false), []);
+  const closeServices = useCallback(() => {
+    hoverOpened.current = false;
+    setServicesOpen(false);
+  }, []);
 
   useEffect(() => {
     if (!servicesOpen) return;
 
     const onPointerDown = (event: MouseEvent | TouchEvent) => {
       const target = event.target as Element | null;
-      if (!target?.closest('.dd')) setServicesOpen(false);
+      if (!target?.closest('.dd')) closeServices();
     };
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return;
-      setServicesOpen(false);
+      closeServices();
       dropdownButtonRef.current?.focus();
     };
 
@@ -43,7 +49,7 @@ export function Header() {
       document.removeEventListener('touchstart', onPointerDown);
       document.removeEventListener('keydown', onKeyDown);
     };
-  }, [servicesOpen]);
+  }, [servicesOpen, closeServices]);
 
   useEffect(() => {
     if (!servicesOpen || !focusMenuOnOpen.current) return;
@@ -54,10 +60,40 @@ export function Header() {
   const onDropdownKeyDown = (event: ReactKeyboardEvent<HTMLButtonElement>) => {
     if (event.key === 'ArrowDown') {
       event.preventDefault();
+      hoverOpened.current = false;
       focusMenuOnOpen.current = true;
       setServicesOpen(true);
     } else if (event.key === 'Escape' && servicesOpen) {
       event.preventDefault();
+      closeServices();
+    }
+  };
+
+  const onServicesClick = (event: ReactMouseEvent<HTMLButtonElement>) => {
+    // Keyboard activation always toggles. A mouse click made while the menu
+    // was opened by hovering pins it open; the next click closes it.
+    if (event.detail === 0) {
+      hoverOpened.current = false;
+      setServicesOpen((open) => !open);
+      return;
+    }
+    if (hoverOpened.current) {
+      hoverOpened.current = false;
+      return;
+    }
+    setServicesOpen((open) => !open);
+  };
+
+  const onServicesPointerEnter = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (event.pointerType !== 'mouse' || servicesOpen) return;
+    hoverOpened.current = true;
+    setServicesOpen(true);
+  };
+
+  const onServicesPointerLeave = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (event.pointerType !== 'mouse') return;
+    if (hoverOpened.current) {
+      hoverOpened.current = false;
       setServicesOpen(false);
     }
   };
@@ -85,14 +121,19 @@ export function Header() {
               Home
             </NavLink>
 
-            <div className={`dd${servicesOpen ? ' is-open' : ''}`} ref={dropdownRef}>
+            <div
+              className={`dd${servicesOpen ? ' is-open' : ''}`}
+              ref={dropdownRef}
+              onPointerEnter={onServicesPointerEnter}
+              onPointerLeave={onServicesPointerLeave}
+            >
               <button
                 ref={dropdownButtonRef}
                 type="button"
                 className={isServicePage ? 'is-active' : undefined}
                 aria-expanded={servicesOpen}
                 aria-controls="sub"
-                onClick={() => setServicesOpen((open) => !open)}
+                onClick={onServicesClick}
                 onKeyDown={onDropdownKeyDown}
               >
                 Services <span aria-hidden="true">▾</span>
@@ -124,7 +165,7 @@ export function Header() {
 
           <div className="header-actions">
             <a
-              href={`https://wa.me/${site.whatsappNumber}`}
+              href={whatsappLink}
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Chat with B.V. Swami & Co. on WhatsApp (opens WhatsApp)"

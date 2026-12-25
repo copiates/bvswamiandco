@@ -29,17 +29,21 @@ Production: https://bvswamiandco.vercel.app
 - `/services/registration` — all 13 registration services, each linking to its
   documents list.
 - `/services/filing` — all 7 filing services; ITR links to its documents list, the
-  others open WhatsApp with the service named.
+  others show a Contact Us icon/label linking to WhatsApp (`wa.me/919845643599`, no
+  pre-filled message).
 - `/services/financial-services` — Project Reports for Bank Loans and Other Financial
   Consultation (Mortgage Loans, Overdraft Loans, Cash Credit Loans, Bank Guarantee,
-  Letter of Credit, Housing Loans); every row opens WhatsApp with that item named.
+  Letter of Credit, Housing Loans); every row shows Contact Us with the WhatsApp icon
+  linking to the plain WhatsApp number (no pre-filled message).
 - `/about` — Our Team with qualification key, qualification badges, qualification year
   and each partner's full biography shown in full. Every partner, including D Manoj,
   carries the FCA badge; no specialisation lists.
 - `/tax` — Income Tax Calculator for Tax Year 2026-27 (rules in
   `src/content/taxRules.ts`).
 - `/documents/:slug` — 14 document checklists with original grouping, badges,
-  breadcrumbs, share/print, prev/next and "Send us a WhatsApp".
+  breadcrumbs, a pill-style "← Back to Registration/Filing Services" button, print,
+  prev/next and the all-checklists sidebar. No WhatsApp links or buttons appear in
+  document page content.
 - 404 fallback for anything else.
 
 `/services` overview was removed in line with the approved brief; it returns the 404 page.
@@ -57,6 +61,11 @@ Production: https://bvswamiandco.vercel.app
 - The footer map is a static link to Google Maps with the address written on it; there
   is no embedded map, server code, API route, analytics or third-party runtime request.
   Fonts are self-hosted and anime.js is bundled from npm.
+- WhatsApp is always the plain contact link `https://wa.me/919845643599` — no
+  auto-generated `?text=` messages anywhere. The Services menu opens on hover as well
+  as click and keyboard.
+- The About qualification key reads: "Key: FCA:- Fellow Chartered Accountant; ISA:-
+  Information Systems Audit; FAFD:- Forensic Accounting and Fraud Detection."
 
 ## Commands
 

@@ -4,11 +4,10 @@ import {
   getCategory,
   serviceCategories,
   splitServiceTitle,
-  whatsappMessageForService,
   type DirectoryService,
   type ServiceCategory,
 } from '../content/services';
-import { whatsappUrl } from '../content/site';
+import { whatsappLink } from '../content/site';
 import {
   ArrowRightIcon,
   FileTextIcon,
@@ -43,15 +42,15 @@ function ServiceRow({ service }: { service: DirectoryService }) {
     );
   }
 
-  actionLabel = 'Ask on WhatsApp';
+  actionLabel = 'Contact Us';
   ActionIcon = WhatsAppIcon;
   return (
     <a
-      href={whatsappUrl(whatsappMessageForService(service))}
+      href={whatsappLink}
       className="service-row"
       target="_blank"
       rel="noopener noreferrer"
-      aria-label={`${service.title} — Ask on WhatsApp (opens WhatsApp)`}
+      aria-label={`${service.title} — Contact us on WhatsApp (opens WhatsApp)`}
     >
       <ServiceName title={service.title} />
       <span className="service-row__action">

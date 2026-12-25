@@ -4,8 +4,6 @@ import {
   getServiceByDocSlug,
   splitServiceTitle,
 } from '../content/services';
-import { whatsappUrl } from '../content/site';
-import { WhatsAppIcon } from '../components/Icons';
 import { PageHero } from '../components/PageHero';
 import { NotFoundPage } from './NotFoundPage';
 
@@ -71,10 +69,6 @@ export function DocumentPage() {
       </>
     ) : undefined;
 
-  const docUrl = `https://bvswamiandco.vercel.app/documents/${doc.slug}`;
-  const shareMessage = `${doc.title}\n${docUrl}`;
-  const helpMessage = `Hello B.V. Swami & Co., I need help with ${doc.title}.`;
-
   return (
     <>
       <PageHero
@@ -96,16 +90,6 @@ export function DocumentPage() {
                 ← Back to {categoryLabel}
               </Link>
               <div className="doc-toolbar__actions no-print">
-                <a
-                  href={whatsappUrl(shareMessage)}
-                  className="text-action"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`Share this list on WhatsApp (opens WhatsApp): ${doc.title}`}
-                >
-                  <WhatsAppIcon />
-                  Share this list on WhatsApp
-                </a>
                 <button
                   type="button"
                   className="text-action"
@@ -118,19 +102,6 @@ export function DocumentPage() {
 
             <div className="doc-article__body">
               {doc.blocks.map(renderBlock)}
-            </div>
-
-            <div className="doc-cta">
-              <a
-                href={whatsappUrl(helpMessage)}
-                className="btn"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`Send us a WhatsApp about ${doc.title} (opens WhatsApp)`}
-              >
-                <WhatsAppIcon />
-                Send us a WhatsApp
-              </a>
             </div>
 
             <nav className="doc-pager no-print" aria-label="Previous and next service">
@@ -154,21 +125,6 @@ export function DocumentPage() {
           </article>
 
           <aside className="doc-sidebar no-print">
-            <div className="side-card">
-              <h2>Need help?</h2>
-              <p>Ask about this checklist on WhatsApp.</p>
-              <a
-                href={whatsappUrl(helpMessage)}
-                className="side-link"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`Ask about ${doc.title} on WhatsApp (opens WhatsApp)`}
-              >
-                <WhatsAppIcon />
-                Ask on WhatsApp
-              </a>
-            </div>
-
             <div className="side-card side-card--links">
               <h2>All document checklists</h2>
               {(['Registration', 'Filing'] as const).map((category) => (
