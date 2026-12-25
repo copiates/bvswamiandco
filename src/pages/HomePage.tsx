@@ -76,10 +76,7 @@ export function HomePage() {
         </div>
         <div>
           <p>{welcome.paragraphs[0]}</p>
-          {/* Rendered open so all three paragraphs are readable if scripts
-              fail; the effect above collapses it to the first paragraph on
-              mobile and hides the summary on desktop. */}
-          <details id="more" ref={moreRef} open>
+          <details id="more" ref={moreRef}>
             <summary>More about the firm</summary>
             <p>{welcome.paragraphs[1]}</p>
             <p>{welcome.paragraphs[2]}</p>

@@ -635,6 +635,13 @@ summary::-webkit-details-marker {
   #more > summary {
     display: none;
   }
+
+  /* Show the remaining paragraphs on desktop even while <details> is closed,
+     so all three are readable before hydration and if scripts fail. */
+  #more::details-content {
+    content-visibility: visible;
+    display: block;
+  }
 }
 
 /* Inner pages ------------------------------------------------------------- */
